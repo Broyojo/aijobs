@@ -3,30 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI jobs · David Andrews</title>
+<title>AI jobs</title>
 <meta name="description" content="Search open AI research and engineering roles across AI labs, startups, big tech and trading firms.">
 <link rel="canonical" href="https://broyojo.com/aijobs/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AI jobs">
 <meta property="og:description" content="Search open AI research and engineering roles across AI labs, startups, big tech and trading firms.">
 <meta property="og:url" content="https://broyojo.com/aijobs/">
-<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
 <style>
-/* Layout: the site's nav, then one column — a search box with its results, and a second view of breakdowns. */
+/* Layout: a top bar with the two views, then one column — a search box with its results, or the breakdowns. */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 :root {
-  --bg: #faf8f5; --text: #2d2d2d; --text-muted: #6b6b6b; --accent: #5a7d9a; --accent-hover: #4a6a84;
-  --divider: #e8e4df; --tag-bg: #eee9e3; --tag-text: #4a4a4a; --nav-bg: rgba(250, 248, 245, 0.85);
-  --panel: #ffffff; --series-a: #3f7fb5; --series-b: #b8701f; --grid: #ece7e1;
+  --bg: #ffffff; --text: #16181d; --text-muted: #5f6772; --accent: #2f6ea5; --accent-hover: #245a89;
+  --divider: #e4e7eb; --tag-bg: #eef1f4; --tag-text: #434a54; --nav-bg: rgba(255, 255, 255, 0.88);
+  --panel: #f7f8fa; --series-a: #3f7fb5; --series-b: #b8701f; --grid: #edf0f2;
+  --display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1a1a1a; --text: #e0ddd8; --text-muted: #9a9a9a; --accent: #7da8c9; --accent-hover: #93bbd8;
-    --divider: #2e2e2e; --tag-bg: #2a2a2a; --tag-text: #c0bdb8; --nav-bg: rgba(26, 26, 26, 0.85);
-    --panel: #212121; --series-a: #5596cf; --series-b: #b98030; --grid: #2a2a2a; color-scheme: dark;
+    --bg: #131417; --text: #e6e8eb; --text-muted: #98a0ab; --accent: #7fb2e0; --accent-hover: #a3c8ea;
+    --divider: #2a2d33; --tag-bg: #23262b; --tag-text: #c3c8cf; --nav-bg: rgba(19, 20, 23, 0.88);
+    --panel: #1b1d21; --series-a: #5596cf; --series-b: #b98030; --grid: #24272c; color-scheme: dark;
   }
 }
 html { -webkit-text-size-adjust: 100%; }
@@ -36,19 +37,14 @@ a:hover { color: var(--accent-hover); }
 [hidden] { display: none !important; }
 nav { position: sticky; top: 0; z-index: 100; background: var(--nav-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--divider); }
 .nav-inner { max-width: 860px; margin: 0 auto; padding: 0.85rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.nav-name { font-weight: 600; font-size: 1.1rem; color: var(--text); }
+.nav-name { font-family: var(--display); font-weight: 400; font-size: 1.35rem; letter-spacing: -0.01em; color: var(--text); }
 .nav-name:hover { color: var(--accent); }
 .nav-links { display: flex; gap: 1.25rem; font-size: 0.9rem; }
 .nav-links a { color: var(--text-muted); }
 .nav-links a:hover { color: var(--text); }
-.nav-links a.active { color: var(--text); font-weight: 500; }
+.nav-links a[aria-current="page"] { color: var(--text); font-weight: 500; }
 main { max-width: 860px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
-h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
-.sub { color: var(--text-muted); font-size: 0.92rem; margin-top: 0.15rem; }
-.tabs { display: flex; gap: 1.25rem; margin: 1.1rem 0 1.25rem; border-bottom: 1px solid var(--divider); font-size: 0.95rem; }
-.tabs a { color: var(--text-muted); padding: 0 0 0.55rem; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.tabs a:hover { color: var(--text); }
-.tabs a[aria-current="page"] { color: var(--text); font-weight: 500; border-bottom-color: var(--accent); }
+.sub { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; }
 
 .search-box { width: 100%; font: inherit; font-size: 1.05rem; color: var(--text); background: var(--panel); border: 1px solid var(--divider); border-radius: 10px; padding: 0.75rem 0.95rem; }
 .search-box:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -67,10 +63,10 @@ select { font: inherit; font-size: 0.85rem; min-width: 0; color: var(--text); ba
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
 .tile { background: var(--panel); border: 1px solid var(--divider); border-radius: 10px; padding: 0.9rem 1rem; min-width: 0; }
-.tile-num { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tile-num { font-family: var(--display); font-size: 2rem; font-weight: 400; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .tile-lab { color: var(--text-muted); font-size: 0.8rem; }
 .chart-sec { margin-top: 2.25rem; }
-.chart-sec h2 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; }
+.chart-sec h2 { font-size: 1.05rem; font-weight: 500; letter-spacing: -0.01em; }
 .note { color: var(--text-muted); font-size: 0.85rem; max-width: 68ch; margin: 0.15rem 0 0.7rem; }
 .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem; }
 .key { display: inline-flex; align-items: center; gap: 0.4rem; }
@@ -93,7 +89,7 @@ button.bar-lab:hover { color: var(--accent); text-decoration: underline; }
 svg.line { display: block; width: 100%; overflow: visible; }
 svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; }
 .about { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--divider); color: var(--text-muted); font-size: 0.9rem; max-width: 68ch; }
-.about h2 { color: var(--text); font-size: 1.1rem; font-weight: 600; margin-bottom: 0.4rem; }
+.about h2 { color: var(--text); font-size: 1.05rem; font-weight: 500; margin-bottom: 0.4rem; }
 .about p { margin-bottom: 0.7rem; }
 @media (max-width: 520px) { .nav-inner, main { padding-left: 1rem; padding-right: 1rem; } }
 </style>
@@ -101,18 +97,13 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
 <body>
 <nav>
   <div class="nav-inner">
-    <a href="/" class="nav-name">David Andrews</a>
-    <div class="nav-links"><a href="/">home</a><a href="/aijobs/" class="active">ai jobs</a></div>
+    <a href="#search" class="nav-name">AI jobs</a>
+    <div class="nav-links"><a href="#search" id="tab-search" aria-current="page">search</a><a href="#breakdown" id="tab-breakdown">breakdown</a></div>
   </div>
 </nav>
 
 <main>
-  <h1>AI jobs</h1>
   <p class="sub" id="headline">Loading roles…</p>
-  <div class="tabs">
-    <a href="#search" id="tab-search" aria-current="page">search</a>
-    <a href="#breakdown" id="tab-breakdown">breakdown</a>
-  </div>
 
   <section id="view-search">
     <form id="search-form">
@@ -128,10 +119,22 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
         <select id="f-group" aria-label="Kind of company"><option value="">All kinds of company</option></select>
         <select id="f-company" aria-label="Company"><option value="">All companies</option></select>
         <select id="f-metro" aria-label="Location"><option value="">All locations</option></select>
+        <select id="f-pay" aria-label="Posted pay">
+          <option value="">Any pay</option>
+          <option value="1">Pay posted</option>
+          <option value="150000">Pay reaches $150K+</option>
+          <option value="200000">Pay reaches $200K+</option>
+          <option value="300000">Pay reaches $300K+</option>
+          <option value="400000">Pay reaches $400K+</option>
+        </select>
         <select id="f-since" aria-label="Posted">
           <option value="">Posted any time</option>
           <option value="7">Posted in the past week</option>
           <option value="30">Posted in the past month</option>
+        </select>
+        <select id="f-sort" aria-label="Sort">
+          <option value="">Newest first</option>
+          <option value="pay">Highest pay first</option>
         </select>
       </div>
     </form>
@@ -188,7 +191,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
       <h2>About this page</h2>
       <p>Roles are collected from each company's own job board or careers site, <span id="about-scanned">across the companies tracked</span>. Every link goes to the original posting.</p>
       <p>A role counts as an AI role when its title names AI or machine learning work, when it is a technical role at an AI lab or AI startup, or when it is a technical role whose description is largely about machine learning. Sales, recruiting, legal and other non-technical roles are left out. The filter leans towards including a role when in doubt, so some loosely related engineering roles appear, and a relevant role with an unusual title can still be missed.</p>
-      <p>The kind of role (research, ML engineering and so on) is read from the title, so it is approximate. The list is a snapshot and can lag the company's site; a role may have closed since.</p>
+      <p>Pay is shown only where a company publishes a base salary range in US dollars per year, which is about a quarter of the roles here, so the pay filters leave out everything else. The kind of role (research, ML engineering and so on) is read from the title, so it is approximate. The list is a snapshot and can lag the company's site; a role may have closed since.</p>
       <p>This is a personal project and is not affiliated with any company listed.</p>
     </div>
   </section>
@@ -215,13 +218,13 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
   ];
 
   let jobs = [], companies = [], families = [], updated = '', shown = PAGE, found = [];
-  const inputs = { q: $('q'), family: $('f-family'), type: $('f-type'), group: $('f-group'), company: $('f-company'), metro: $('f-metro'), since: $('f-since') };
+  const inputs = { q: $('q'), family: $('f-family'), type: $('f-type'), group: $('f-group'), company: $('f-company'), metro: $('f-metro'), pay: $('f-pay'), since: $('f-since'), sort: $('f-sort') };
 
   // ---------- search ----------
   function readUrl() {
     const p = new URLSearchParams(location.search);
     inputs.q.value = p.get('q') || '';
-    for (const k of ['family', 'type', 'group', 'since', 'metro']) if (p.get(k)) inputs[k].value = p.get(k);
+    for (const k of ['family', 'type', 'group', 'since', 'metro', 'pay', 'sort']) if (p.get(k)) inputs[k].value = p.get(k);
     fillCompanies();
     if (p.get('company')) inputs.company.value = p.get('company');
   }
@@ -244,6 +247,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     const fam = inputs.family.value === '' ? -1 : +inputs.family.value;
     const type = inputs.type.value, group = inputs.group.value, company = inputs.company.value;
     const metro = METROS.find(([name]) => name === inputs.metro.value);
+    const pay = +inputs.pay.value || 0;
     let cutoff = '';
     if (inputs.since.value) {
       const d = new Date(updated + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - +inputs.since.value); cutoff = d.toISOString().slice(0, 10);
@@ -255,9 +259,12 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
       if (group && j.group !== group) return false;
       if (company && j.company !== company) return false;
       if (metro && !metro[1].test(j.location)) return false;
+      if (pay && !(j.high >= pay)) return false;
       if (cutoff && j.posted < cutoff) return false;
       return terms.every((t) => j.hay.includes(t));
     });
+    // Sorting by pay puts roles with no posted pay last; the list is already newest first.
+    if (inputs.sort.value === 'pay') found.sort((x, y) => (y.high || 0) - (x.high || 0));
     shown = PAGE;
     renderResults();
     writeUrl();
@@ -277,7 +284,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
       li.append(a, meta); frag.append(li);
     }
     list.replaceChildren(frag);
-    $('result-meta').textContent = found.length ? num(found.length) + (found.length === 1 ? ' role' : ' roles') + ', newest first' : '';
+    $('result-meta').textContent = found.length ? num(found.length) + (found.length === 1 ? ' role' : ' roles') + (inputs.sort.value === 'pay' ? ', highest posted pay first' : ', newest first') : '';
     $('empty').hidden = found.length > 0;
     $('more').hidden = found.length <= shown;
   }
