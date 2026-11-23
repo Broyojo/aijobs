@@ -33,9 +33,14 @@ def fetch(client: httpx.Client, board: str) -> list[Job]:
         facets, offset = args
         body = {"appliedFacets": facets, "limit": PAGE_SIZE, "offset": offset, "searchText": ""}
         for attempt in range(6):
-            resp = client.post(f"{api}/jobs", json=body, headers=headers)
-            if resp.status_code < 500 and resp.status_code != 429:
-                break
+            try:
+                resp = client.post(f"{api}/jobs", json=body, headers=headers)
+            except httpx.TransportError:
+                if attempt == 5:
+                    raise
+            else:
+                if resp.status_code < 500 and resp.status_code != 429:
+                    break
             time.sleep(2**attempt)
         resp.raise_for_status()
         return resp.json()

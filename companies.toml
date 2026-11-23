@@ -289,3 +289,12 @@ reflexrobotics = { name = "Reflex Robotics", source = "ashby", board = "reflexro
 locusrobotics = { name = "Locus Robotics", source = "greenhouse", board = "locusrobotics" }
 diligentrobotics = { name = "Diligent Robotics", source = "greenhouse", board = "diligentrobotics" }
 wing = { name = "Wing", source = "greenhouse", board = "wing" }
+
+# Tech companies with ML research (Workday)
+adobe = { name = "Adobe", source = "workday", board = "adobe.wd5.myworkdayjobs.com/adobe/external_experienced" }
+salesforce = { name = "Salesforce", source = "workday", board = "salesforce.wd12.myworkdayjobs.com/salesforce/External_Career_Site" }
+intel = { name = "Intel", source = "workday", board = "intel.wd1.myworkdayjobs.com/intel/External" }
+sony = { name = "Sony", source = "workday", board = "sonyglobal.wd1.myworkdayjobs.com/sonyglobal/SonyGlobalCareers" }
+samsung = { name = "Samsung", source = "workday", board = "sec.wd3.myworkdayjobs.com/sec/Samsung_Careers" }
+snap = { name = "Snap", source = "workday", board = "snapchat.wd1.myworkdayjobs.com/snapchat/snap" }
+bostondynamics = { name = "Boston Dynamics", source = "workday", board = "bostondynamics.wd1.myworkdayjobs.com/bostondynamics/Boston_Dynamics" }
