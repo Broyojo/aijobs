@@ -7,7 +7,7 @@ from typing import Callable
 import httpx
 
 from ..models import Job
-from . import ashby, google, greenhouse, lever
+from . import amazon, apple, ashby, gem, google, greenhouse, lever, meta, microsoft, workable, workday
 
 Fetcher = Callable[[httpx.Client, str], list[Job]]
 
@@ -16,4 +16,11 @@ SOURCES: dict[str, Fetcher] = {
     "ashby": ashby.fetch,
     "lever": lever.fetch,
     "google": google.fetch,
+    "meta": meta.fetch,
+    "microsoft": microsoft.fetch,
+    "amazon": amazon.fetch,
+    "apple": apple.fetch,
+    "workday": workday.fetch,
+    "workable": workable.fetch,
+    "gem": gem.fetch,
 }

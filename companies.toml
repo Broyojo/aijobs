@@ -1,11 +1,14 @@
 # One entry per company: slug = { name, source, board }.
-# source is the hiring platform adapter (greenhouse | ashby | lever | google);
+# source is the hiring platform adapter (greenhouse | ashby | lever | gem |
+# workable | workday) or a custom careers-site adapter (google | meta | microsoft |
+# amazon | apple);
 # board is the company's identifier on that platform.
 
 # Frontier labs
 anthropic = { name = "Anthropic", source = "greenhouse", board = "anthropic" }
 openai = { name = "OpenAI", source = "ashby", board = "openai" }
 deepmind = { name = "Google DeepMind", source = "google", board = "DeepMind" }
+mistral = { name = "Mistral AI", source = "ashby", board = "mistral.ai" }
 xai = { name = "xAI", source = "greenhouse", board = "xai" }
 ssi = { name = "Safe Superintelligence", source = "ashby", board = "ssi" }
 thinkingmachines = { name = "Thinking Machines Lab", source = "ashby", board = "thinkingmachines" }
@@ -57,7 +60,12 @@ databricks = { name = "Databricks", source = "greenhouse", board = "databricks" 
 # Big tech
 # Google Careers hosts DeepMind too; "!DeepMind" means every Google company except it.
 google = { name = "Google", source = "google", board = "!DeepMind" }
-mistral = { name = "Mistral AI", source = "ashby", board = "mistral.ai" }
+meta = { name = "Meta", source = "meta", board = "" }
+microsoft = { name = "Microsoft", source = "microsoft", board = "microsoft.com" }
+amazon = { name = "Amazon", source = "amazon", board = "" }
+apple = { name = "Apple", source = "apple", board = "" }
+nvidia = { name = "Nvidia", source = "workday", board = "nvidia.wd5.myworkdayjobs.com/nvidia/NVIDIAExternalCareerSite" }
+spacex = { name = "SpaceX", source = "greenhouse", board = "spacex" }
 
 # Neolabs (new research-first labs)
 humansand = { name = "Humans&", source = "ashby", board = "humans-and" }
@@ -86,6 +94,11 @@ imbue = { name = "Imbue", source = "greenhouse", board = "imbue" }
 cartesia = { name = "Cartesia", source = "ashby", board = "cartesia" }
 sesame = { name = "Sesame", source = "ashby", board = "sesame" }
 luma = { name = "Luma AI", source = "ashby", board = "lumaai" }
+runway = { name = "Runway", source = "ashby", board = "runway-ml" }
+inception = { name = "Inception Labs", source = "gem", board = "inception" }
+ricursive = { name = "Ricursive Intelligence", source = "ashby", board = "Ricursive Intelligence" }
+unconventional = { name = "Unconventional AI", source = "greenhouse", board = "unconventionalinc" }
+huggingface = { name = "Hugging Face", source = "workable", board = "huggingface" }
 
 # Neolabs: math and formal reasoning
 harmonic = { name = "Harmonic", source = "ashby", board = "Harmonic" }
@@ -122,3 +135,5 @@ epoch = { name = "Epoch AI", source = "lever", board = "epoch-ai" }
 ai2 = { name = "Ai2", source = "greenhouse", board = "thealleninstitute" }
 lawzero = { name = "LawZero", source = "greenhouse", board = "lawzero" }
 vals = { name = "Vals AI", source = "ashby", board = "vals-ai" }
+transluce = { name = "Transluce", source = "gem", board = "transluce" }
+apollo = { name = "Apollo Research", source = "lever", board = "apolloresearch" }

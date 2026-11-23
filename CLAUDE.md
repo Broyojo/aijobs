@@ -17,8 +17,8 @@ roles that match `profile.md`.
 ## Layout
 
 - `companies.toml` — the companies to track: `slug = { name, source, board }`.
-- `src/aijobs/sources/` — one adapter per hiring platform (greenhouse, ashby, lever) or
-  custom careers site (google, which also serves DeepMind). Each
+- `src/aijobs/sources/` — one adapter per hiring platform (greenhouse, ashby, lever, gem,
+  workable, workday) or custom careers site (google, meta, microsoft, amazon, apple). Each
   returns the unified `Job` record from `models.py`. A new platform is a new adapter here.
 - `src/aijobs/db.py` — schema and upsert. `jobs` is the unified table (plus `raw`, the
   platform's full JSON); `events` logs new / changed / closed / reopened; `runs` logs each
@@ -34,7 +34,12 @@ roles that match `profile.md`.
   `closed_at IS NULL` for open roles.
 - Adding a company: find its board id on the platform, check the endpoint returns jobs, add a
   line to `companies.toml`.
-- Not yet covered: Meta, Hugging Face, Nvidia, Apple, Microsoft, Amazon, Netflix, Tesla. Each
-  needs its own adapter. No board found either for Transluce, Apollo Research, Skild, Sakana,
-  Ricursive, Unconventional AI, Decart, Essential AI (the `essential` and `apollo` boards belong
-  to unrelated companies). Tesla's careers site blocks plain HTTP requests (Akamai).
+- Sites that need one request per job (meta, microsoft, apple, workday) keep fetched job pages
+  in `data/cache/`, so only the first run is slow (several minutes each). Deleting a cache file
+  forces a full re-download.
+- Microsoft's search endpoint is rate limited to roughly 15 requests a minute; the adapter lists
+  jobs from the sitemap instead. Do not switch it back to search.
+- Not trackable: Netflix (job API rejects outside requests) and Tesla (careers site blocks
+  automated requests). No job board found for Skild, Sakana, Decart, Math Inc, Symbolica,
+  Deep Cogito, Standard Intelligence, Essential AI. The `essential` (Greenhouse) and `apollo`
+  (Ashby) boards belong to unrelated companies.
