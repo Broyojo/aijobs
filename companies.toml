@@ -1,10 +1,11 @@
 # One entry per company: slug = { name, source, board }.
-# source is the hiring platform adapter (greenhouse | ashby | lever);
+# source is the hiring platform adapter (greenhouse | ashby | lever | google);
 # board is the company's identifier on that platform.
 
 # Frontier labs
 anthropic = { name = "Anthropic", source = "greenhouse", board = "anthropic" }
 openai = { name = "OpenAI", source = "ashby", board = "openai" }
+deepmind = { name = "Google DeepMind", source = "google", board = "DeepMind" }
 xai = { name = "xAI", source = "greenhouse", board = "xai" }
 ssi = { name = "Safe Superintelligence", source = "ashby", board = "ssi" }
 thinkingmachines = { name = "Thinking Machines Lab", source = "ashby", board = "thinkingmachines" }
@@ -52,3 +53,7 @@ lambda = { name = "Lambda", source = "ashby", board = "lambda" }
 crusoe = { name = "Crusoe", source = "ashby", board = "crusoe" }
 coreweave = { name = "CoreWeave", source = "greenhouse", board = "coreweave" }
 databricks = { name = "Databricks", source = "greenhouse", board = "databricks" }
+
+# Big tech
+# Google Careers hosts DeepMind too; "!DeepMind" means every Google company except it.
+google = { name = "Google", source = "google", board = "!DeepMind" }

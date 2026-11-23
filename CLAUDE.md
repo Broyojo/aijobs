@@ -17,7 +17,8 @@ roles that match `profile.md`.
 ## Layout
 
 - `companies.toml` — the companies to track: `slug = { name, source, board }`.
-- `src/aijobs/sources/` — one adapter per hiring platform (greenhouse, ashby, lever). Each
+- `src/aijobs/sources/` — one adapter per hiring platform (greenhouse, ashby, lever) or
+  custom careers site (google, which also serves DeepMind). Each
   returns the unified `Job` record from `models.py`. A new platform is a new adapter here.
 - `src/aijobs/db.py` — schema and upsert. `jobs` is the unified table (plus `raw`, the
   platform's full JSON); `events` logs new / changed / closed / reopened; `runs` logs each
@@ -33,5 +34,5 @@ roles that match `profile.md`.
   `closed_at IS NULL` for open roles.
 - Adding a company: find its board id on the platform, check the endpoint returns jobs, add a
   line to `companies.toml`.
-- Not yet covered (no public Greenhouse/Ashby/Lever board found): Google DeepMind, Meta,
-  Mistral, Hugging Face, Nvidia, Apple, Microsoft, Amazon. Each needs its own adapter.
+- Not yet covered: Meta, Mistral, Hugging Face, Nvidia, Apple, Microsoft, Amazon, Tesla. Each
+  needs its own adapter. Tesla's careers site blocks plain HTTP requests (Akamai).
