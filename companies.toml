@@ -137,3 +137,155 @@ lawzero = { name = "LawZero", source = "greenhouse", board = "lawzero" }
 vals = { name = "Vals AI", source = "ashby", board = "vals-ai" }
 transluce = { name = "Transluce", source = "gem", board = "transluce" }
 apollo = { name = "Apollo Research", source = "lever", board = "apolloresearch" }
+
+# RL environments and training data
+mechanize = { name = "Mechanize", source = "ashby", board = "mechanize" }
+hud = { name = "HUD", source = "ashby", board = "hud" }
+halluminate = { name = "Halluminate", source = "ashby", board = "halluminate" }
+bespokelabs = { name = "Bespoke Labs", source = "ashby", board = "bespokelabs" }
+chakralabs = { name = "Chakra Labs", source = "ashby", board = "chakra-labs" }
+mercor = { name = "Mercor", source = "ashby", board = "mercor" }
+surgeai = { name = "Surge AI", source = "ashby", board = "surge-ai" }
+turing = { name = "Turing", source = "greenhouse", board = "turing" }
+handshake = { name = "Handshake", source = "ashby", board = "handshake" }
+invisibletechnologies = { name = "Invisible Technologies", source = "greenhouse", board = "invisibletech" }
+preferencemodel = { name = "Preference Model", source = "ashby", board = "preference-model" }
+afterquery = { name = "AfterQuery", source = "ashby", board = "afterquery" }
+collinearai = { name = "Collinear AI", source = "ashby", board = "collinear-ai" }
+labelbox = { name = "Labelbox", source = "greenhouse", board = "labelbox" }
+snorkelai = { name = "Snorkel AI", source = "greenhouse", board = "snorkelai" }
+
+# Applied AI
+decagon = { name = "Decagon", source = "ashby", board = "decagon" }
+glean = { name = "Glean", source = "greenhouse", board = "gleanwork" }
+replit = { name = "Replit", source = "ashby", board = "replit" }
+characterai = { name = "Character AI", source = "ashby", board = "character" }
+midjourney = { name = "Midjourney", source = "ashby", board = "midjourney" }
+stabilityai = { name = "Stability AI", source = "greenhouse", board = "stabilityai" }
+humeai = { name = "Hume AI", source = "ashby", board = "hume-ai" }
+abridge = { name = "Abridge", source = "ashby", board = "abridge" }
+openevidence = { name = "OpenEvidence", source = "ashby", board = "openevidence" }
+writer = { name = "Writer", source = "ashby", board = "writer" }
+synthesia = { name = "Synthesia", source = "ashby", board = "synthesia" }
+heygen = { name = "HeyGen", source = "greenhouse", board = "heygen" }
+ideogram = { name = "Ideogram", source = "ashby", board = "ideogram" }
+krea = { name = "Krea", source = "ashby", board = "krea" }
+twelvelabs = { name = "Twelve Labs", source = "ashby", board = "twelve-labs" }
+langchain = { name = "LangChain", source = "ashby", board = "langchain" }
+llamaindex = { name = "LlamaIndex", source = "ashby", board = "llamaindex" }
+pinecone = { name = "Pinecone", source = "ashby", board = "pinecone" }
+arizeai = { name = "Arize AI", source = "greenhouse", board = "arizeai" }
+braintrust = { name = "Braintrust", source = "ashby", board = "braintrust" }
+lovable = { name = "Lovable", source = "ashby", board = "lovable" }
+notion = { name = "Notion", source = "ashby", board = "notion" }
+figma = { name = "Figma", source = "greenhouse", board = "figma" }
+ramp = { name = "Ramp", source = "ashby", board = "ramp" }
+stripe = { name = "Stripe", source = "greenhouse", board = "stripe" }
+clay = { name = "Clay", source = "ashby", board = "claylabs" }
+granola = { name = "Granola", source = "ashby", board = "granola" }
+exa = { name = "Exa", source = "ashby", board = "exa" }
+factory = { name = "Factory", source = "ashby", board = "factory" }
+sourcegraph = { name = "Sourcegraph", source = "greenhouse", board = "sourcegraph91" }
+youcom = { name = "You.com", source = "greenhouse", board = "youcom" }
+tavus = { name = "Tavus", source = "ashby", board = "tavus" }
+ambiencehealthcare = { name = "Ambience Healthcare", source = "ashby", board = "ambiencehealthcare" }
+rogo = { name = "Rogo", source = "ashby", board = "rogo" }
+
+# Compute, chips and inference
+cerebras = { name = "Cerebras", source = "ashby", board = "cerebras" }
+groq = { name = "Groq", source = "gem", board = "groq" }
+sambanova = { name = "SambaNova", source = "greenhouse", board = "sambanovasystems" }
+etched = { name = "Etched", source = "ashby", board = "etched" }
+tenstorrent = { name = "Tenstorrent", source = "greenhouse", board = "tenstorrent" }
+lightmatter = { name = "Lightmatter", source = "greenhouse", board = "lightmatter" }
+dmatrix = { name = "d-Matrix", source = "ashby", board = "d-matrix" }
+nebius = { name = "Nebius", source = "greenhouse", board = "nebius" }
+runpod = { name = "RunPod", source = "ashby", board = "runpod" }
+
+# Quant and trading firms
+janestreet = { name = "Jane Street", source = "greenhouse", board = "janestreet" }
+hudsonrivertrading = { name = "Hudson River Trading", source = "greenhouse", board = "wehrtyou" }
+jumptrading = { name = "Jump Trading", source = "greenhouse", board = "jumptrading" }
+drw = { name = "DRW", source = "greenhouse", board = "drweng" }
+optiver = { name = "Optiver", source = "greenhouse", board = "optiverus" }
+imctrading = { name = "IMC Trading", source = "greenhouse", board = "imc" }
+towerresearchcapital = { name = "Tower Research Capital", source = "greenhouse", board = "towerresearchcapital" }
+virtufinancial = { name = "Virtu Financial", source = "greenhouse", board = "virtu" }
+xtxmarkets = { name = "XTX Markets", source = "greenhouse", board = "xtxmarketstechnologies" }
+point72 = { name = "Point72", source = "greenhouse", board = "point72" }
+bridgewater = { name = "Bridgewater", source = "greenhouse", board = "bridgewater89" }
+aqr = { name = "AQR", source = "greenhouse", board = "aqr" }
+pdtpartners = { name = "PDT Partners", source = "greenhouse", board = "pdtpartners" }
+radixtrading = { name = "Radix Trading", source = "greenhouse", board = "radixuniversity" }
+voleon = { name = "Voleon", source = "ashby", board = "voleon" }
+fiverings = { name = "Five Rings", source = "greenhouse", board = "fiveringsllc" }
+akunacapital = { name = "Akuna Capital", source = "greenhouse", board = "akunacapital" }
+squarepoint = { name = "Squarepoint", source = "greenhouse", board = "squarepointcapital" }
+worldquant = { name = "WorldQuant", source = "greenhouse", board = "worldquant" }
+mangroup = { name = "Man Group", source = "greenhouse", board = "mangroup" }
+schonfeld = { name = "Schonfeld", source = "greenhouse", board = "schonfeld" }
+chicagotradingcompany = { name = "Chicago Trading Company", source = "greenhouse", board = "chicagotrading" }
+belvederetrading = { name = "Belvedere Trading", source = "lever", board = "belvederetrading" }
+flowtraders = { name = "Flow Traders", source = "greenhouse", board = "flowtraders" }
+vaticlabs = { name = "Vatic Labs", source = "greenhouse", board = "vaticlabs" }
+ansatzcapital = { name = "Ansatz Capital", source = "lever", board = "ansatzcapital" }
+engineersgate = { name = "Engineers Gate", source = "greenhouse", board = "engineersgate" }
+genevatrading = { name = "Geneva Trading", source = "greenhouse", board = "genevatrading" }
+x3redpartners = { name = "3Red Partners", source = "greenhouse", board = "3redpartners" }
+
+# Tech companies with ML research
+toyotaresearchinstitute = { name = "Toyota Research Institute", source = "lever", board = "tri" }
+samsungresearchamerica = { name = "Samsung Research America", source = "greenhouse", board = "samsungresearchamerica" }
+snowflake = { name = "Snowflake", source = "ashby", board = "snowflake" }
+pinterest = { name = "Pinterest", source = "greenhouse", board = "pinterest" }
+spotify = { name = "Spotify", source = "lever", board = "spotify" }
+palantir = { name = "Palantir", source = "lever", board = "palantir" }
+roblox = { name = "Roblox", source = "greenhouse", board = "roblox" }
+reddit = { name = "Reddit", source = "greenhouse", board = "reddit" }
+airbnb = { name = "Airbnb", source = "greenhouse", board = "airbnb" }
+doordash = { name = "DoorDash", source = "greenhouse", board = "doordashusa" }
+recursion = { name = "Recursion", source = "greenhouse", board = "recursionpharmaceuticals" }
+arcinstitute = { name = "Arc Institute", source = "greenhouse", board = "arcinstitute" }
+duolingo = { name = "Duolingo", source = "greenhouse", board = "duolingo" }
+instacart = { name = "Instacart", source = "greenhouse", board = "instacart" }
+lyft = { name = "Lyft", source = "greenhouse", board = "lyft" }
+cloudflare = { name = "Cloudflare", source = "greenhouse", board = "cloudflare" }
+datadog = { name = "Datadog", source = "greenhouse", board = "datadog" }
+
+# More robotics and autonomy
+zoox = { name = "Zoox", source = "lever", board = "zoox" }
+anduril = { name = "Anduril", source = "greenhouse", board = "andurilindustries" }
+skydio = { name = "Skydio", source = "ashby", board = "skydio" }
+raiinstitute = { name = "RAI Institute", source = "lever", board = "rai" }
+agilityrobotics = { name = "Agility Robotics", source = "greenhouse", board = "agilityrobotics" }
+apptronik = { name = "Apptronik", source = "greenhouse", board = "apptronik" }
+wayve = { name = "Wayve", source = "ashby", board = "wayve" }
+waabi = { name = "Waabi", source = "lever", board = "waabi" }
+appliedintuition = { name = "Applied Intuition", source = "ashby", board = "applied" }
+maymobility = { name = "May Mobility", source = "greenhouse", board = "maymobility" }
+kodiak = { name = "Kodiak", source = "greenhouse", board = "kodiak" }
+shieldai = { name = "Shield AI", source = "ashby", board = "shield" }
+saronic = { name = "Saronic", source = "ashby", board = "saronic" }
+zipline = { name = "Zipline", source = "greenhouse", board = "flyzipline" }
+dexterity = { name = "Dexterity", source = "lever", board = "dexterity" }
+fieldai = { name = "Field AI", source = "lever", board = "field-ai" }
+thebotcompany = { name = "The Bot Company", source = "ashby", board = "thebotcompany" }
+collaborativerobotics = { name = "Collaborative Robotics", source = "ashby", board = "cobot" }
+sundayrobotics = { name = "Sunday Robotics", source = "ashby", board = "sunday" }
+geckorobotics = { name = "Gecko Robotics", source = "ashby", board = "gecko-robotics" }
+carbonrobotics = { name = "Carbon Robotics", source = "ashby", board = "carbon-robotics" }
+machinalabs = { name = "Machina Labs", source = "ashby", board = "machina-labs" }
+standardbots = { name = "Standard Bots", source = "ashby", board = "standardbots" }
+chefrobotics = { name = "Chef Robotics", source = "gem", board = "chef-robotics" }
+serverobotics = { name = "Serve Robotics", source = "ashby", board = "serverobotics" }
+motional = { name = "Motional", source = "greenhouse", board = "motional" }
+torcrobotics = { name = "Torc Robotics", source = "greenhouse", board = "torcrobotics" }
+stackav = { name = "Stack AV", source = "greenhouse", board = "stackav" }
+oxa = { name = "Oxa", source = "ashby", board = "oxa" }
+bedrockrobotics = { name = "Bedrock Robotics", source = "ashby", board = "bedrock-robotics" }
+pronto = { name = "Pronto", source = "greenhouse", board = "pronto" }
+formic = { name = "Formic", source = "greenhouse", board = "formic" }
+reflexrobotics = { name = "Reflex Robotics", source = "ashby", board = "reflexrobotics" }
+locusrobotics = { name = "Locus Robotics", source = "greenhouse", board = "locusrobotics" }
+diligentrobotics = { name = "Diligent Robotics", source = "greenhouse", board = "diligentrobotics" }
+wing = { name = "Wing", source = "greenhouse", board = "wing" }
