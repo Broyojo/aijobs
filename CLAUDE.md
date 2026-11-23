@@ -34,5 +34,7 @@ roles that match `profile.md`.
   `closed_at IS NULL` for open roles.
 - Adding a company: find its board id on the platform, check the endpoint returns jobs, add a
   line to `companies.toml`.
-- Not yet covered: Meta, Mistral, Hugging Face, Nvidia, Apple, Microsoft, Amazon, Tesla. Each
-  needs its own adapter. Tesla's careers site blocks plain HTTP requests (Akamai).
+- Not yet covered: Meta, Hugging Face, Nvidia, Apple, Microsoft, Amazon, Netflix, Tesla. Each
+  needs its own adapter. No board found either for Transluce, Apollo Research, Skild, Sakana,
+  Ricursive, Unconventional AI, Decart, Essential AI (the `essential` and `apollo` boards belong
+  to unrelated companies). Tesla's careers site blocks plain HTTP requests (Akamai).

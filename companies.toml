@@ -57,3 +57,68 @@ databricks = { name = "Databricks", source = "greenhouse", board = "databricks" 
 # Big tech
 # Google Careers hosts DeepMind too; "!DeepMind" means every Google company except it.
 google = { name = "Google", source = "google", board = "!DeepMind" }
+mistral = { name = "Mistral AI", source = "ashby", board = "mistral.ai" }
+
+# Neolabs (new research-first labs)
+humansand = { name = "Humans&", source = "ashby", board = "humans-and" }
+ami = { name = "AMI Labs", source = "ashby", board = "ami" }
+ineffable = { name = "Ineffable Intelligence", source = "ashby", board = "ineffable" }
+recursive = { name = "Recursive Superintelligence", source = "ashby", board = "recursive-superintelligence" }
+adaption = { name = "Adaption Labs", source = "ashby", board = "adaption" }
+appliedcompute = { name = "Applied Compute", source = "ashby", board = "Applied Compute" }
+primeintellect = { name = "Prime Intellect", source = "ashby", board = "PrimeIntellect" }
+inferact = { name = "Inferact", source = "ashby", board = "inferact" }
+mirendil = { name = "Mirendil", source = "ashby", board = "mirendil" }
+inherent = { name = "Inherent", source = "ashby", board = "inherent" }
+trajectory = { name = "Trajectory", source = "ashby", board = "trajectory" }
+poetiq = { name = "Poetiq", source = "ashby", board = "Poetiq" }
+magic = { name = "Magic", source = "ashby", board = "magic.dev" }
+liquid = { name = "Liquid AI", source = "ashby", board = "liquid-ai" }
+zyphra = { name = "Zyphra", source = "ashby", board = "zyphra" }
+nous = { name = "Nous Research", source = "ashby", board = "nousresearch" }
+typesafe = { name = "TypeSafe AI", source = "ashby", board = "typesafe-ai" }
+oumi = { name = "Oumi", source = "ashby", board = "oumi" }
+hcompany = { name = "H Company", source = "ashby", board = "hcompany" }
+hark = { name = "Hark", source = "greenhouse", board = "hark" }
+simile = { name = "Simile", source = "ashby", board = "simile" }
+irregular = { name = "Irregular", source = "ashby", board = "Irregular" }
+imbue = { name = "Imbue", source = "greenhouse", board = "imbue" }
+cartesia = { name = "Cartesia", source = "ashby", board = "cartesia" }
+sesame = { name = "Sesame", source = "ashby", board = "sesame" }
+luma = { name = "Luma AI", source = "ashby", board = "lumaai" }
+
+# Neolabs: math and formal reasoning
+harmonic = { name = "Harmonic", source = "ashby", board = "Harmonic" }
+axiom = { name = "Axiom Math", source = "ashby", board = "axiommath" }
+logicalintelligence = { name = "Logical Intelligence", source = "greenhouse", board = "logicalintelligence" }
+
+# Neolabs: AI for science
+lila = { name = "Lila Sciences", source = "greenhouse", board = "lilasciences" }
+edison = { name = "Edison Scientific", source = "ashby", board = "Edison Scientific" }
+autoscience = { name = "Autoscience", source = "ashby", board = "autoscience" }
+discoveryloop = { name = "Discovery Loop", source = "ashby", board = "Discovery-Loop" }
+psi = { name = "Physical Superintelligence", source = "ashby", board = "psi" }
+chai = { name = "Chai Discovery", source = "ashby", board = "chaidiscovery" }
+latentlabs = { name = "Latent Labs", source = "ashby", board = "latentlabs" }
+xaira = { name = "Xaira Therapeutics", source = "greenhouse", board = "xairatherapeutics" }
+cuspai = { name = "CuspAI", source = "ashby", board = "cuspai" }
+orbital = { name = "Orbital", source = "ashby", board = "orbitalindustries" }
+priorlabs = { name = "Prior Labs", source = "ashby", board = "prior-labs" }
+mergelabs = { name = "Merge Labs", source = "ashby", board = "Merge Labs" }
+
+# Neolabs: world models and robotics
+generalintuition = { name = "General Intuition", source = "ashby", board = "generalintuition-medal" }
+odyssey = { name = "Odyssey", source = "ashby", board = "odysseyml" }
+moonlake = { name = "Moonlake AI", source = "ashby", board = "Moonlake" }
+veeda = { name = "Veeda AI", source = "ashby", board = "veeda-ai" }
+generalist = { name = "Generalist AI", source = "ashby", board = "generalist" }
+genesis = { name = "Genesis AI", source = "ashby", board = "genesis" }
+dyna = { name = "Dyna Robotics", source = "ashby", board = "dyna-robotics" }
+rhoda = { name = "Rhoda AI", source = "ashby", board = "rhoda-ai" }
+
+# Nonprofits and evaluation orgs
+metr = { name = "METR", source = "lever", board = "metr" }
+epoch = { name = "Epoch AI", source = "lever", board = "epoch-ai" }
+ai2 = { name = "Ai2", source = "greenhouse", board = "thealleninstitute" }
+lawzero = { name = "LawZero", source = "greenhouse", board = "lawzero" }
+vals = { name = "Vals AI", source = "ashby", board = "vals-ai" }
