@@ -13,7 +13,7 @@ import re
 import anthropic
 
 MODEL = "claude-haiku-5-5"
-DESCRIPTION_CHARS = 3000  # the model sees the start of the role text, not the whole posting
+DESCRIPTION_CHARS = 20_000  # the model reads the whole posting; this only trims a few extremely long ones
 
 KINDS = ["research", "ml_engineering", "ml_infrastructure", "applied_ai", "data_science", "not_ai"]
 TOPICS = [
@@ -70,17 +70,14 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
-# Changes whenever the instructions or answer format change, so stored verdicts can be told apart.
-PROMPT_VERSION = hashlib.sha256((SYSTEM + json.dumps(SCHEMA, sort_keys=True)).encode()).hexdigest()[:10]
-
-_ROLE_START = re.compile(r"about the role|the role|what you.ll do|responsibilit|in this role|you will|job summary|description:", re.I)
-
+# Changes whenever the instructions, answer format or amount of text sent change, so stored verdicts can be told apart.
+PROMPT_VERSION = hashlib.sha256(
+    (SYSTEM + json.dumps(SCHEMA, sort_keys=True) + f"chars={DESCRIPTION_CHARS}").encode()
+).hexdigest()[:10]
 
 def role_text(description: str) -> str:
-    """The part of a posting that describes the role, skipping leading company boilerplate."""
-    match = _ROLE_START.search(description)
-    start = match.start() if match and match.start() < max(0, len(description) - 400) else 0
-    return description[start : start + DESCRIPTION_CHARS]
+    """The posting text sent to the model."""
+    return description[:DESCRIPTION_CHARS]
 
 
 def request_params(company: str, group: str, title: str, description: str) -> dict:

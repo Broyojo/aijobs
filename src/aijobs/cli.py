@@ -232,16 +232,20 @@ def cmd_classify(args: argparse.Namespace) -> int:
         r["job_id"]: r["content_hash"]
         for r in conn.execute("SELECT job_id, content_hash FROM ai_verdicts WHERE prompt_version = ?", (llm.PROMPT_VERSION,))
     }
+    # A role the model has already accepted stays accepted when the instructions change; only
+    # rejected and unread roles are sent again, so a change can add AI jobs but never lose one.
+    accepted = {r["job_id"]: r["content_hash"] for r in conn.execute("SELECT job_id, content_hash FROM ai_verdicts WHERE ai_job = 1")}
     pending = []
     for r in conn.execute("SELECT id, company, company_name, title, description, content_hash FROM jobs WHERE closed_at IS NULL"):
-        if done.get(r["id"]) == r["content_hash"] or r["company"] not in companies:
+        settled = done.get(r["id"]) == r["content_hash"] or accepted.get(r["id"]) == r["content_hash"]
+        if settled or r["company"] not in companies:
             continue
         group = companies[r["company"]].get("group", "")
         if is_candidate(r["title"], r["description"], group):
             pending.append((r["id"], r["company_name"], group, r["title"], r["description"], r["content_hash"]))
     if args.limit:
         pending = pending[: args.limit]
-    print(f"{len(pending):,} roles to classify with {llm.MODEL} ({len(done):,} already done)")
+    print(f"{len(pending):,} roles to classify with {llm.MODEL} ({len(done):,} already read with the current instructions, {len(accepted):,} accepted so far)")
     if not pending:
         return 0
     if args.batch:
@@ -295,6 +299,7 @@ def cmd_site(args: argparse.Namespace) -> int:
     summary = site.export(conn, tomllib.loads(COMPANIES.read_text()), ROOT / "docs")
     print(f"Wrote {summary['jobs']:,} AI roles (of {summary['scanned']:,} open roles at {summary['companies']} companies) "
           f"to {summary['path'].relative_to(ROOT)}, {summary['bytes'] / 1e6:.1f} MB")
+    print(f"The model has judged {summary['judged']:,} roles; {summary['unjudged']:,} included on title alone, awaiting a verdict.")
     return 0
 
 
