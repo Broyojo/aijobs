@@ -11,7 +11,8 @@ roles that match `profile.md`.
 - `uv run aijobs list [-q FTS] [-c slug] [-t intern] [-l location] [--new-days N]` — open jobs.
 - `uv run aijobs show ID` — one job in full.
 - `uv run aijobs stats` — open jobs per company.
-- For anything else, query `data/jobs.db` directly with `sqlite3`.
+- For anything else, query `data/jobs.db` directly with `/usr/bin/sqlite3` (the `sqlite3` first
+  on PATH is the Android SDK build, which lacks FTS5).
 
 ## Layout
 
