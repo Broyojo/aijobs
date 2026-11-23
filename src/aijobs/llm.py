@@ -6,6 +6,7 @@ posting to a small Claude model and gets back a structured verdict.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 
@@ -32,6 +33,9 @@ AI jobs (ai_job = true):
 - ML engineers; engineers who train, fine-tune, evaluate or deploy models.
 - ML infrastructure: training platforms, inference serving and optimization, GPU kernels and compilers for ML workloads, evaluation infrastructure.
 - Engineers whose job is building LLM agents or LLM-based applications, including prompt and agent engineering as the main work.
+- Agent infrastructure: agent harnesses and runtimes, tool execution and orchestration, memory and context management for agents.
+- Environments, sandboxes, simulators, benchmarks and evaluations built to train or measure models and agents, including reinforcement-learning environment engineering.
+- Engineers who build the datasets models are trained or evaluated on, and ML platform or MLOps engineers who build training and serving platforms.
 - Technical AI safety, alignment, interpretability and AI red-teaming of models.
 - Robot learning, learned perception and learned planning.
 - Data scientists and quantitative researchers whose main work is building predictive or ML models.
@@ -40,14 +44,20 @@ AI jobs (ai_job = true):
 Not AI jobs (ai_job = false), even at an AI lab or on a team with AI in its name:
 - General software engineering: backend, frontend, full-stack, mobile, internal tools, billing, data pipelines for analytics, developer tooling, release engineering, DevOps, IT, storage, networking, and security roles that are not about attacking or defending models.
 - Roles that merely use AI tools at work, or describe the team as "AI-first" or the product as "AI-powered" without the role itself working on models.
-- Solutions, sales, field, support and forward-deployed engineers; technical program, project and product managers; UX researchers; technical writers.
-- Hardware, chip design, validation, manufacturing, test, mechanical and electrical engineering; data-center, facilities and operations roles; classical controls and robotics integration without learning.
+- Customer-facing technical roles: solutions architects and solutions, sales, field, customer, support and forward-deployed engineers, even when they build demos or integrations with models for customers.
+- Technical program, project and product managers; people who run data-collection or annotation programs; UX researchers; technical writers.
+- Hardware, chip design, validation, manufacturing, test, mechanical and electrical engineering; data-center, facilities and operations roles.
+- Classical controls, classical motion planning, and validation, test or integration work around robots, sensors and autonomy systems, unless the role trains or evaluates learned models.
 - Sales, recruiting, legal, finance, marketing, communications, people operations, supply chain, data labelling and tutoring.
 - Science roles in other fields (quantum computing, chemistry, biology, drug design) unless the role's own work is building ML models.
 
-When a posting is ambiguous, answer false unless it describes hands-on work with models.
+Missing a real AI job is worse than including a borderline one. When a posting describes any hands-on work with models or model-based systems as a real part of the role - building agents, evaluation or safeguard systems for models, model-serving performance, ML features - answer true even if the title is plain "Software Engineer". Answer false only when the posting gives no sign that the role itself works on models; a general engineering, operations or business role stays false however much the company or team is about AI. The excluded kinds of role listed above stay false even when their postings mention models.
 
-Also give the kind of role (use "not_ai" when ai_job is false) and up to four topics the role clearly covers; use an empty list when none apply."""
+Small research labs: when the company type is "Neolabs", a technical role such as Member of Technical Staff, research engineer or software engineer counts as an AI job even if the posting is short or general, unless it clearly describes non-ML work such as IT, facilities, billing or sales engineering. Non-technical roles there are still false.
+
+Also give the kind of role (use "not_ai" when ai_job is false): "research" for research scientists, researchers and applied scientists; "ml_engineering" for engineers who train, evaluate or ship models; "ml_infrastructure" for training and inference platforms and performance; "applied_ai" for engineers building agents and LLM applications; "data_science" for data scientists and quantitative researchers.
+
+List only the topics that are central to the role: usually one or two, at most three, and an empty list when none clearly apply. Do not add a topic because a word appears once."""
 
 SCHEMA = {
     "type": "object",
@@ -60,6 +70,9 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
+# Changes whenever the instructions or answer format change, so stored verdicts can be told apart.
+PROMPT_VERSION = hashlib.sha256((SYSTEM + json.dumps(SCHEMA, sort_keys=True)).encode()).hexdigest()[:10]
+
 _ROLE_START = re.compile(r"about the role|the role|what you.ll do|responsibilit|in this role|you will|job summary|description:", re.I)
 
 
@@ -70,20 +83,31 @@ def role_text(description: str) -> str:
     return description[start : start + DESCRIPTION_CHARS]
 
 
-def classify(client: anthropic.Anthropic, company: str, group: str, title: str, description: str) -> dict:
-    """Classify one posting. Returns {"ai_job", "kind", "topics", "input_tokens", "output_tokens"}."""
-    posting = f"Company: {company} ({group})\nTitle: {title}\n\nPosting:\n{role_text(description)}"
-    response = client.messages.create(
-        model=MODEL,
-        max_tokens=300,
-        thinking={"type": "disabled"},
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
-        system=SYSTEM,
-        messages=[{"role": "user", "content": posting}],
-    )
-    if response.stop_reason != "end_turn":
-        raise ValueError(f"classification stopped early: {response.stop_reason}")
-    verdict = json.loads(next(b.text for b in response.content if b.type == "text"))
-    verdict["input_tokens"] = response.usage.input_tokens
-    verdict["output_tokens"] = response.usage.output_tokens
+def request_params(company: str, group: str, title: str, description: str) -> dict:
+    """The Messages API request for one posting (used directly and in batches)."""
+    return {
+        "model": MODEL,
+        "max_tokens": 300,
+        "thinking": {"type": "disabled"},
+        "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+        # The instructions are identical on every call, so they are cached and billed at a tenth of the input rate.
+        "system": [{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
+        "messages": [{"role": "user", "content": f"Company: {company} ({group})\nTitle: {title}\n\nPosting:\n{role_text(description)}"}],
+    }
+
+
+def parse(message: anthropic.types.Message) -> dict:
+    """Turn a response into {"ai_job", "kind", "topics"} plus token counts."""
+    if message.stop_reason != "end_turn":
+        raise ValueError(f"classification stopped early: {message.stop_reason}")
+    verdict = json.loads(next(b.text for b in message.content if b.type == "text"))
+    usage = message.usage
+    verdict["input_tokens"] = usage.input_tokens
+    verdict["cached_tokens"] = (usage.cache_read_input_tokens or 0) + (usage.cache_creation_input_tokens or 0)
+    verdict["output_tokens"] = usage.output_tokens
     return verdict
+
+
+def classify(client: anthropic.Anthropic, company: str, group: str, title: str, description: str) -> dict:
+    """Classify one posting now."""
+    return parse(client.messages.create(**request_params(company, group, title, description)))

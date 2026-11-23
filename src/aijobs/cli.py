@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import tomllib
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -142,6 +143,153 @@ def cmd_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+BATCH_SIZE = 8000  # keeps each batch well under the API's 256 MB request limit
+
+
+def _submit_batches(conn, client, llm, pending) -> int:
+    """Send the pending roles to the Message Batches API and record the batch ids."""
+    waiting = conn.execute("SELECT count(*) FROM ai_batches WHERE collected_at IS NULL").fetchone()[0]
+    if waiting:
+        print(f"{waiting} earlier batch(es) not collected yet. Run `aijobs classify --collect` first.")
+        return 1
+    for start in range(0, len(pending), BATCH_SIZE):
+        chunk = pending[start : start + BATCH_SIZE]
+        batch = client.messages.batches.create(
+            requests=[
+                # custom_id carries the job and the content it was judged on, so stale results can be skipped.
+                {"custom_id": f"{job_id}-{content_hash[:16]}", "params": llm.request_params(company, group, title, description)}
+                for job_id, company, group, title, description, content_hash in chunk
+            ]
+        )
+        conn.execute(
+            "INSERT INTO ai_batches (id, prompt_version, requests, submitted_at) VALUES (?, ?, ?, ?)",
+            (batch.id, llm.PROMPT_VERSION, len(chunk), _now()),
+        )
+        conn.commit()
+        print(f"  submitted {batch.id}: {len(chunk):,} roles")
+    print("Submitted. Run `aijobs classify --collect` later to store the results.")
+    return 0
+
+
+def _collect_batches(conn, client, llm) -> int:
+    """Store the results of finished batches; report the ones still running."""
+    batches = conn.execute("SELECT id, prompt_version, requests FROM ai_batches WHERE collected_at IS NULL").fetchall()
+    if not batches:
+        print("No batches waiting.")
+        return 0
+    hashes = {r["id"]: r["content_hash"] for r in conn.execute("SELECT id, content_hash FROM jobs")}
+    unfinished = 0
+    for b in batches:
+        status = client.messages.batches.retrieve(b["id"])
+        counts = status.request_counts
+        if status.processing_status != "ended":
+            unfinished += 1
+            print(f"  {b['id']}: still running ({counts.succeeded:,} done, {counts.processing:,} to go)")
+            continue
+        stored = failed = stale = tokens_in = cached = tokens_out = 0
+        for result in client.messages.batches.results(b["id"]):
+            job_id, _, hash_prefix = result.custom_id.partition("-")
+            job_id = int(job_id)
+            if result.result.type != "succeeded":
+                failed += 1
+                continue
+            if not hashes.get(job_id, "").startswith(hash_prefix):
+                stale += 1  # the posting changed after it was submitted
+                continue
+            try:
+                verdict = llm.parse(result.result.message)
+            except (ValueError, json.JSONDecodeError, StopIteration):
+                failed += 1
+                continue
+            conn.execute(
+                "INSERT OR REPLACE INTO ai_verdicts (job_id, content_hash, prompt_version, ai_job, kind, topics, model, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (job_id, hashes[job_id], b["prompt_version"], int(verdict["ai_job"]), verdict["kind"], json.dumps(verdict["topics"]), llm.MODEL, _now()),
+            )
+            stored += 1
+            tokens_in += verdict["input_tokens"]
+            cached += verdict["cached_tokens"]
+            tokens_out += verdict["output_tokens"]
+        conn.execute("UPDATE ai_batches SET collected_at = ? WHERE id = ?", (_now(), b["id"]))
+        conn.commit()
+        # Batch rates are half of standard: $0.05 input, $0.005 cached input, $0.25 output per million tokens.
+        cost = tokens_in * 0.05 / 1e6 + cached * 0.005 / 1e6 + tokens_out * 0.25 / 1e6
+        print(f"  {b['id']}: stored {stored:,}, failed {failed}, stale {stale}; approximate cost ${cost:.2f}")
+    return 1 if unfinished else 0
+
+
+def cmd_classify(args: argparse.Namespace) -> int:
+    import anthropic
+
+    from . import llm
+    from .classify import is_candidate
+
+    companies = tomllib.loads(COMPANIES.read_text())
+    conn = db.connect(DB_PATH)
+    client = anthropic.Anthropic(max_retries=6)
+    if args.collect:
+        return _collect_batches(conn, client, llm)
+    done = {
+        r["job_id"]: r["content_hash"]
+        for r in conn.execute("SELECT job_id, content_hash FROM ai_verdicts WHERE prompt_version = ?", (llm.PROMPT_VERSION,))
+    }
+    pending = []
+    for r in conn.execute("SELECT id, company, company_name, title, description, content_hash FROM jobs WHERE closed_at IS NULL"):
+        if done.get(r["id"]) == r["content_hash"] or r["company"] not in companies:
+            continue
+        group = companies[r["company"]].get("group", "")
+        if is_candidate(r["title"], r["description"], group):
+            pending.append((r["id"], r["company_name"], group, r["title"], r["description"], r["content_hash"]))
+    if args.limit:
+        pending = pending[: args.limit]
+    print(f"{len(pending):,} roles to classify with {llm.MODEL} ({len(done):,} already done)")
+    if not pending:
+        return 0
+    if args.batch:
+        return _submit_batches(conn, client, llm, pending)
+
+    # One call first, so the cached instructions exist before the parallel calls start.
+    first, rest = pending[0], pending[1:]
+    counts = {"ai": 0, "not": 0, "failed": 0, "in": 0, "cached": 0, "out": 0}
+
+    def work(item):
+        job_id, company, group, title, description, content_hash = item
+        try:
+            return item, llm.classify(client, company, group, title, description), None
+        except (anthropic.APIError, ValueError, json.JSONDecodeError) as exc:
+            return item, None, exc
+
+    def record(item, verdict, exc):
+        if exc is not None:
+            counts["failed"] += 1
+            if counts["failed"] <= 5:
+                print(f"  failed: {item[3][:60]!r}: {exc!r}"[:200])
+            return
+        conn.execute(
+            "INSERT OR REPLACE INTO ai_verdicts (job_id, content_hash, prompt_version, ai_job, kind, topics, model, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (item[0], item[5], llm.PROMPT_VERSION, int(verdict["ai_job"]), verdict["kind"], json.dumps(verdict["topics"]), llm.MODEL, _now()),
+        )
+        counts["ai" if verdict["ai_job"] else "not"] += 1
+        counts["in"] += verdict["input_tokens"]
+        counts["cached"] += verdict["cached_tokens"]
+        counts["out"] += verdict["output_tokens"]
+
+    record(*work(first))
+    conn.commit()
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        futures = [pool.submit(work, item) for item in rest]
+        for n, future in enumerate(as_completed(futures), start=2):
+            record(*future.result())
+            if n % 200 == 0:
+                conn.commit()
+            if n % 2000 == 0:
+                print(f"  {n:,} done: {counts['ai']:,} AI, {counts['not']:,} not, {counts['failed']} failed", flush=True)
+    conn.commit()
+    # Haiku 5.5 rates per million tokens: $0.10 input, $0.01 cached input, $0.50 output.
+    cost = counts["in"] * 0.10 / 1e6 + counts["cached"] * 0.01 / 1e6 + counts["out"] * 0.50 / 1e6
+    print(f"Done: {counts['ai']:,} AI jobs, {counts['not']:,} not, {counts['failed']} failed. Approximate cost ${cost:.2f}")
+    return 1 if counts["failed"] else 0
+
+
 def cmd_site(args: argparse.Namespace) -> int:
     conn = db.connect(DB_PATH)
     summary = site.export(conn, tomllib.loads(COMPANIES.read_text()), ROOT / "docs")
@@ -173,6 +321,13 @@ def main() -> None:
 
     p = sub.add_parser("stats", help="open jobs per company")
     p.set_defaults(func=cmd_stats)
+
+    p = sub.add_parser("classify", help="have the model judge which candidate roles are AI jobs")
+    p.add_argument("--workers", type=int, default=12, help="parallel requests")
+    p.add_argument("--limit", type=int, help="classify at most this many roles")
+    p.add_argument("--batch", action="store_true", help="submit through the batch service (half price, results later)")
+    p.add_argument("--collect", action="store_true", help="store the results of submitted batches")
+    p.set_defaults(func=cmd_classify)
 
     p = sub.add_parser("site", help="export the AI roles to the static site in docs/")
     p.set_defaults(func=cmd_site)

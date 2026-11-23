@@ -123,3 +123,24 @@ def classify(title: str, description: str, group: str | None) -> str | None:
     if ai_title:
         return "ML engineering"
     return "AI-related engineering"
+
+
+def is_candidate(title: str, description: str, group: str | None) -> bool:
+    """Whether a role should be read by the model.
+
+    Deliberately wide: anything the rules would keep, any technical role that mentions
+    machine learning at all, and any role whose description is heavy on ML terms. Only roles
+    with no such signal are settled by the rules alone.
+    """
+    if classify(title, description, group):
+        return True
+    score = description_score(description, enough=3)
+    return score >= 3 or (score >= 1 and bool(_TECHNICAL.search(title)))
+
+
+def title_names_ai_work(title: str) -> bool:
+    """A title that explicitly names research or ML work (used when no model verdict exists)."""
+    if _NON_TECHNICAL.search(title) and not re.search(r"\bengineer\b|scientist|researcher", title, re.I):
+        return False
+    is_research = bool(_RESEARCH.search(title)) and not _NOT_RESEARCH.search(title)
+    return is_research or (bool(_AI_TITLE.search(title)) and bool(_TECHNICAL.search(title)))

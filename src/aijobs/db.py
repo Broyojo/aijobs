@@ -66,6 +66,25 @@ CREATE TABLE IF NOT EXISTS runs (
     error TEXT
 );
 
+CREATE TABLE IF NOT EXISTS ai_verdicts (
+    job_id INTEGER PRIMARY KEY REFERENCES jobs (id),
+    content_hash TEXT NOT NULL,         -- the job content the verdict was made on
+    prompt_version TEXT NOT NULL,       -- which instructions produced it
+    ai_job INTEGER NOT NULL,            -- 1 when the model judged it an AI job
+    kind TEXT NOT NULL,                 -- research | ml_engineering | ml_infrastructure | applied_ai | data_science | not_ai
+    topics TEXT NOT NULL,               -- JSON array
+    model TEXT NOT NULL,
+    at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ai_batches (
+    id TEXT PRIMARY KEY,                -- Anthropic batch id
+    prompt_version TEXT NOT NULL,
+    requests INTEGER NOT NULL,
+    submitted_at TEXT NOT NULL,
+    collected_at TEXT                   -- set once its results are stored
+);
+
 CREATE VIRTUAL TABLE IF NOT EXISTS jobs_fts USING fts5 (
     title, department, team, location, description,
     content='jobs', content_rowid='id', tokenize='porter unicode61'
