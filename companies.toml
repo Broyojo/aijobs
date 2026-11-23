@@ -1,0 +1,54 @@
+# One entry per company: slug = { name, source, board }.
+# source is the hiring platform adapter (greenhouse | ashby | lever);
+# board is the company's identifier on that platform.
+
+# Frontier labs
+anthropic = { name = "Anthropic", source = "greenhouse", board = "anthropic" }
+openai = { name = "OpenAI", source = "ashby", board = "openai" }
+xai = { name = "xAI", source = "greenhouse", board = "xai" }
+ssi = { name = "Safe Superintelligence", source = "ashby", board = "ssi" }
+thinkingmachines = { name = "Thinking Machines Lab", source = "ashby", board = "thinkingmachines" }
+reflection = { name = "Reflection AI", source = "ashby", board = "reflectionai" }
+cohere = { name = "Cohere", source = "ashby", board = "cohere" }
+isomorphic = { name = "Isomorphic Labs", source = "greenhouse", board = "isomorphiclabs" }
+periodic = { name = "Periodic Labs", source = "ashby", board = "periodic-labs" }
+
+# Agents, coding, applied
+cursor = { name = "Cursor", source = "ashby", board = "cursor" }
+cognition = { name = "Cognition", source = "ashby", board = "cognition" }
+perplexity = { name = "Perplexity", source = "ashby", board = "perplexity" }
+sierra = { name = "Sierra", source = "ashby", board = "sierra" }
+harvey = { name = "Harvey", source = "ashby", board = "harvey" }
+poolside = { name = "Poolside", source = "ashby", board = "poolside" }
+scale = { name = "Scale AI", source = "greenhouse", board = "scaleai" }
+openrouter = { name = "OpenRouter", source = "ashby", board = "openrouter" }
+
+# Safety and interpretability
+redwood = { name = "Redwood Research", source = "ashby", board = "redwoodresearch" }
+far = { name = "FAR.AI", source = "ashby", board = "far.ai" }
+goodfire = { name = "Goodfire", source = "greenhouse", board = "goodfire" }
+
+# Robotics and autonomy
+physicalintelligence = { name = "Physical Intelligence", source = "ashby", board = "physicalintelligence" }
+figure = { name = "Figure", source = "greenhouse", board = "figureai" }
+onex = { name = "1X", source = "ashby", board = "1x" }
+waymo = { name = "Waymo", source = "greenhouse", board = "waymo" }
+nuro = { name = "Nuro", source = "greenhouse", board = "nuro" }
+worldlabs = { name = "World Labs", source = "ashby", board = "worldlabs" }
+
+# Generative media
+elevenlabs = { name = "ElevenLabs", source = "ashby", board = "elevenlabs" }
+suno = { name = "Suno", source = "ashby", board = "suno" }
+pika = { name = "Pika", source = "ashby", board = "pika" }
+bfl = { name = "Black Forest Labs", source = "ashby", board = "black-forest-labs" }
+
+# Compute and inference infrastructure
+together = { name = "Together AI", source = "greenhouse", board = "togetherai" }
+fireworks = { name = "Fireworks AI", source = "ashby", board = "fireworks" }
+modal = { name = "Modal", source = "ashby", board = "modal" }
+baseten = { name = "Baseten", source = "ashby", board = "baseten" }
+anyscale = { name = "Anyscale", source = "ashby", board = "anyscale" }
+lambda = { name = "Lambda", source = "ashby", board = "lambda" }
+crusoe = { name = "Crusoe", source = "ashby", board = "crusoe" }
+coreweave = { name = "CoreWeave", source = "greenhouse", board = "coreweave" }
+databricks = { name = "Databricks", source = "greenhouse", board = "databricks" }
