@@ -11,8 +11,19 @@ roles that match `profile.md`.
 - `uv run aijobs list [-q FTS] [-c slug] [-t intern] [-l location] [--new-days N]` — open jobs.
 - `uv run aijobs show ID` — one job in full.
 - `uv run aijobs stats` — open jobs per company.
+- `uv run aijobs site` — export the AI roles to `docs/data/jobs.json` for the public site.
 - For anything else, query `data/jobs.db` directly with `/usr/bin/sqlite3` (the `sqlite3` first
   on PATH is the Android SDK build, which lacks FTS5).
+
+## Public site
+
+`docs/` is served by GitHub Pages at https://broyojo.com/aijobs/ (source: main branch, /docs).
+It is one static page, `docs/index.html`, that searches `docs/data/jobs.json` in the browser.
+To update it: `uv run aijobs fetch`, `uv run aijobs site`, commit `docs/`, push. Everything in
+`docs/` is public; the database, `profile.md` and the rest of the repo are not.
+
+Which roles count as AI roles is decided by `src/aijobs/classify.py` (title and description
+rules, tuned for recall). Companies carry a `group` in `companies.toml` that the rules use.
 
 ## Layout
 
