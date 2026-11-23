@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from . import db
+from . import db, site
 from .models import Job, finalize_employment_type
 from .sources import SOURCES
 
@@ -142,6 +142,14 @@ def cmd_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_site(args: argparse.Namespace) -> int:
+    conn = db.connect(DB_PATH)
+    summary = site.export(conn, tomllib.loads(COMPANIES.read_text()), ROOT / "docs")
+    print(f"Wrote {summary['jobs']:,} AI roles (of {summary['scanned']:,} open roles at {summary['companies']} companies) "
+          f"to {summary['path'].relative_to(ROOT)}, {summary['bytes'] / 1e6:.1f} MB")
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="aijobs", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -165,6 +173,9 @@ def main() -> None:
 
     p = sub.add_parser("stats", help="open jobs per company")
     p.set_defaults(func=cmd_stats)
+
+    p = sub.add_parser("site", help="export the AI roles to the static site in docs/")
+    p.set_defaults(func=cmd_site)
 
     args = parser.parse_args()
     sys.exit(args.func(args))

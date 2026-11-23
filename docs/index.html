@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI jobs · David Andrews</title>
+<meta name="description" content="Search open AI research and engineering roles across AI labs, startups, big tech and trading firms.">
+<link rel="canonical" href="https://broyojo.com/aijobs/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI jobs">
+<meta property="og:description" content="Search open AI research and engineering roles across AI labs, startups, big tech and trading firms.">
+<meta property="og:url" content="https://broyojo.com/aijobs/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: the site's nav, then one column — a search box with its results, and a second view of breakdowns. */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #faf8f5; --text: #2d2d2d; --text-muted: #6b6b6b; --accent: #5a7d9a; --accent-hover: #4a6a84;
+  --divider: #e8e4df; --tag-bg: #eee9e3; --tag-text: #4a4a4a; --nav-bg: rgba(250, 248, 245, 0.85);
+  --panel: #ffffff; --series-a: #3f7fb5; --series-b: #b8701f; --grid: #ece7e1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1a; --text: #e0ddd8; --text-muted: #9a9a9a; --accent: #7da8c9; --accent-hover: #93bbd8;
+    --divider: #2e2e2e; --tag-bg: #2a2a2a; --tag-text: #c0bdb8; --nav-bg: rgba(26, 26, 26, 0.85);
+    --panel: #212121; --series-a: #5596cf; --series-b: #b98030; --grid: #2a2a2a; color-scheme: dark;
+  }
+}
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.6; }
+a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
+a:hover { color: var(--accent-hover); }
+[hidden] { display: none !important; }
+nav { position: sticky; top: 0; z-index: 100; background: var(--nav-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--divider); }
+.nav-inner { max-width: 860px; margin: 0 auto; padding: 0.85rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.nav-name { font-weight: 600; font-size: 1.1rem; color: var(--text); }
+.nav-name:hover { color: var(--accent); }
+.nav-links { display: flex; gap: 1.25rem; font-size: 0.9rem; }
+.nav-links a { color: var(--text-muted); }
+.nav-links a:hover { color: var(--text); }
+.nav-links a.active { color: var(--text); font-weight: 500; }
+main { max-width: 860px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
+h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+.sub { color: var(--text-muted); font-size: 0.92rem; margin-top: 0.15rem; }
+.tabs { display: flex; gap: 1.25rem; margin: 1.1rem 0 1.25rem; border-bottom: 1px solid var(--divider); font-size: 0.95rem; }
+.tabs a { color: var(--text-muted); padding: 0 0 0.55rem; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs a:hover { color: var(--text); }
+.tabs a[aria-current="page"] { color: var(--text); font-weight: 500; border-bottom-color: var(--accent); }
+
+.search-box { width: 100%; font: inherit; font-size: 1.05rem; color: var(--text); background: var(--panel); border: 1px solid var(--divider); border-radius: 10px; padding: 0.75rem 0.95rem; }
+.search-box:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+select { font: inherit; font-size: 0.85rem; color: var(--text); background: var(--panel); border: 1px solid var(--divider); border-radius: 8px; padding: 0.35rem 0.5rem; max-width: 100%; }
+.result-meta { color: var(--text-muted); font-size: 0.85rem; margin: 1rem 0 0.25rem; }
+.results { list-style: none; }
+.job { padding: 0.8rem 0; border-bottom: 1px solid var(--divider); }
+.job-title { font-weight: 500; overflow-wrap: anywhere; }
+.job-meta { color: var(--text-muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.15rem 0.6rem; margin-top: 0.1rem; }
+.job-meta .co { color: var(--text); }
+.tag { background: var(--tag-bg); color: var(--tag-text); font-size: 0.72rem; padding: 0.05rem 0.45rem; border-radius: 4px; white-space: nowrap; align-self: center; }
+.more { display: block; margin: 1.25rem auto 0; font: inherit; font-size: 0.9rem; color: var(--bg); background: var(--accent); border: 0; border-radius: 999px; padding: 0.45rem 1.3rem; cursor: pointer; }
+.more:hover { background: var(--accent-hover); }
+.empty { color: var(--text-muted); padding: 2rem 0; text-align: center; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
+.tile { background: var(--panel); border: 1px solid var(--divider); border-radius: 10px; padding: 0.9rem 1rem; min-width: 0; }
+.tile-num { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tile-lab { color: var(--text-muted); font-size: 0.8rem; }
+.chart-sec { margin-top: 2.25rem; }
+.chart-sec h2 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; }
+.note { color: var(--text-muted); font-size: 0.85rem; max-width: 68ch; margin: 0.15rem 0 0.7rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem; }
+.key { display: inline-flex; align-items: center; gap: 0.4rem; }
+.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.sw-a { background: var(--series-a); } .sw-b { background: var(--series-b); }
+.chart { position: relative; min-width: 0; }
+.bars { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) max-content; column-gap: 0.75rem; row-gap: 0.4rem; align-items: center; font-size: 0.85rem; }
+.bar-row { display: contents; }
+.bar-lab { max-width: 40vw; overflow-wrap: anywhere; line-height: 1.25; }
+button.bar-lab { font: inherit; color: var(--text); background: none; border: 0; text-align: left; cursor: pointer; }
+button.bar-lab:hover { color: var(--accent); text-decoration: underline; }
+.track { display: flex; gap: 2px; height: 14px; min-width: 0; position: relative; }
+.seg { height: 100%; flex: none; }
+.seg:last-child { border-radius: 0 4px 4px 0; }
+.range { position: absolute; top: 0; height: 100%; border-radius: 4px; background: var(--series-a); }
+.bar-val { color: var(--text-muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.tip { position: absolute; z-index: 5; pointer-events: none; background: var(--panel); border: 1px solid var(--divider); box-shadow: 0 4px 16px rgba(0,0,0,0.12); border-radius: 8px; padding: 0.45rem 0.6rem; font-size: 0.78rem; line-height: 1.45; max-width: 250px; }
+.tip-title { font-weight: 600; }
+.tip-line { display: flex; justify-content: space-between; gap: 1rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+svg.line { display: block; width: 100%; overflow: visible; }
+svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; }
+.about { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--divider); color: var(--text-muted); font-size: 0.9rem; max-width: 68ch; }
+.about h2 { color: var(--text); font-size: 1.1rem; font-weight: 600; margin-bottom: 0.4rem; }
+.about p { margin-bottom: 0.7rem; }
+@media (max-width: 520px) { .nav-inner, main { padding-left: 1rem; padding-right: 1rem; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="nav-name">David Andrews</a>
+    <div class="nav-links"><a href="/">home</a><a href="/aijobs/" class="active">ai jobs</a></div>
+  </div>
+</nav>
+
+<main>
+  <h1>AI jobs</h1>
+  <p class="sub" id="headline">Loading roles…</p>
+  <div class="tabs">
+    <a href="#search" id="tab-search" aria-current="page">search</a>
+    <a href="#breakdown" id="tab-breakdown">breakdown</a>
+  </div>
+
+  <section id="view-search">
+    <form id="search-form">
+      <input class="search-box" id="q" type="search" placeholder="Search roles, companies, cities — e.g. reinforcement learning intern" aria-label="Search AI roles" autocomplete="off">
+      <div class="filters">
+        <select id="f-family" aria-label="Kind of role"><option value="">All kinds of role</option></select>
+        <select id="f-type" aria-label="Employment type">
+          <option value="">All employment types</option>
+          <option value="student">Internships and fellowships</option>
+          <option value="Full-time">Full-time</option>
+          <option value="Contract">Contract</option>
+        </select>
+        <select id="f-group" aria-label="Kind of company"><option value="">All kinds of company</option></select>
+        <select id="f-since" aria-label="Posted">
+          <option value="">Posted any time</option>
+          <option value="7">Posted in the past week</option>
+          <option value="30">Posted in the past month</option>
+        </select>
+      </div>
+    </form>
+    <p class="result-meta" id="result-meta"></p>
+    <ul class="results" id="results"></ul>
+    <p class="empty" id="empty" hidden>No roles match. Try fewer words or clear a filter.</p>
+    <button class="more" id="more" type="button" hidden>Show more</button>
+  </section>
+
+  <section id="view-breakdown" hidden>
+    <div class="tiles">
+      <div class="tile"><div class="tile-num" id="t-roles">—</div><div class="tile-lab">open AI roles</div></div>
+      <div class="tile"><div class="tile-num" id="t-companies">—</div><div class="tile-lab">companies hiring for them</div></div>
+      <div class="tile"><div class="tile-num" id="t-research">—</div><div class="tile-lab">research roles</div></div>
+      <div class="tile"><div class="tile-num" id="t-interns">—</div><div class="tile-lab">internships and fellowships</div></div>
+    </div>
+
+    <div class="chart-sec">
+      <h2>Who is hiring</h2>
+      <p class="note">The 25 companies with the most open AI roles. Select a company to search its roles.</p>
+      <div class="legend"><span class="key"><i class="sw sw-a"></i>Research</span><span class="key"><i class="sw sw-b"></i>Engineering and data science</span></div>
+      <div class="chart" id="c-companies"></div>
+    </div>
+    <div class="chart-sec">
+      <h2>By kind of company</h2>
+      <p class="note">Open AI roles in each group of companies.</p>
+      <div class="legend"><span class="key"><i class="sw sw-a"></i>Research</span><span class="key"><i class="sw sw-b"></i>Engineering and data science</span></div>
+      <div class="chart" id="c-groups"></div>
+    </div>
+    <div class="chart-sec">
+      <h2>Where the roles are</h2>
+      <p class="note">Top 15 metro areas. A role open in several cities counts once in each.</p>
+      <div class="legend"><span class="key"><i class="sw sw-a"></i>Research</span><span class="key"><i class="sw sw-b"></i>Engineering and data science</span></div>
+      <div class="chart" id="c-metros"></div>
+    </div>
+    <div class="chart-sec">
+      <h2>When the open roles were posted</h2>
+      <p class="note">Roles still open today, by the week they were posted, over the last 26 weeks. Roles that have since closed are not counted, so earlier weeks understate how much was posted then.</p>
+      <div class="legend"><span class="key"><i class="sw sw-a"></i>Research</span><span class="key"><i class="sw sw-b"></i>Engineering and data science</span></div>
+      <div class="chart" id="c-weekly"></div>
+    </div>
+    <div class="chart-sec">
+      <h2>Posted pay</h2>
+      <p class="note">Each bar runs from the median low end to the median high end of the base salary ranges a company posts for its AI roles, in US dollars per year, on an axis that starts at zero. Only companies with a posted range on at least 8 roles appear, and many large employers publish none. Internships are excluded.</p>
+      <div class="chart" id="c-pay"></div>
+    </div>
+    <div class="chart-sec">
+      <h2>Internships and fellowships</h2>
+      <p class="note">The 15 companies with the most AI internships, fellowships and residencies.</p>
+      <div class="chart" id="c-interns"></div>
+    </div>
+
+    <div class="about">
+      <h2>About this page</h2>
+      <p>Roles are collected from each company's own job board or careers site, <span id="about-scanned">across the companies tracked</span>. Every link goes to the original posting.</p>
+      <p>A role counts as an AI role when its title names AI or machine learning work, when it is a technical role at an AI lab or AI startup, or when it is a technical role whose description is largely about machine learning. Sales, recruiting, legal and other non-technical roles are left out. The filter leans towards including a role when in doubt, so some loosely related engineering roles appear, and a relevant role with an unusual title can still be missed.</p>
+      <p>The kind of role (research, ML engineering and so on) is read from the title, so it is approximate. The list is a snapshot and can lag the company's site; a role may have closed since.</p>
+      <p>This is a personal project and is not affiliated with any company listed.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const num = (n) => n.toLocaleString('en-US');
+  const usd = (v) => '$' + Math.round(v / 1000) + 'K';
+  const dayFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  const shortDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const PAGE = 100;
+  const METROS = [
+    ['San Francisco Bay Area', /san francisco|palo alto|mountain view|menlo park|sunnyvale|santa clara|san jose|cupertino|redwood city|san mateo|burlingame|south san francisco|foster city|bay area|san carlos|fremont|berkeley|oakland|san bruno|los altos/i],
+    ['Seattle area', /seattle|redmond|bellevue|kirkland/i], ['New York', /new york|\bnyc\b|brooklyn/i], ['London', /london/i],
+    ['Boston area', /boston|cambridge, ?ma|massachusetts, cambridge|cambridge, massachusetts|somerville|westborough|westford/i],
+    ['Los Angeles area', /los angeles|culver city|santa monica|hawthorne|irvine|pasadena|el segundo|costa mesa/i], ['Austin', /austin/i],
+    ['Zurich', /zurich|zürich/i], ['Paris', /paris/i], ['Toronto', /toronto|waterloo/i], ['Bengaluru', /bengaluru|bangalore/i], ['Tokyo', /tokyo/i],
+    ['Singapore', /singapore/i], ['Tel Aviv', /tel aviv|herzliya|haifa/i], ['Dublin', /dublin/i], ['Munich', /munich|münchen/i], ['Hyderabad', /hyderabad/i],
+    ['Washington DC area', /washington,? d\.?c|arlington|reston/i], ['Vancouver', /vancouver/i], ['Shanghai', /shanghai/i], ['Beijing', /beijing/i],
+    ['Pittsburgh', /pittsburgh/i], ['San Diego', /san diego/i], ['Montreal', /montr[eé]al/i], ['Berlin', /berlin/i], ['Chicago', /chicago/i],
+    ['Atlanta', /atlanta/i], ['Hong Kong', /hong kong/i], ['Amsterdam', /amsterdam/i], ['Remote', /remote/i],
+  ];
+
+  let jobs = [], companies = [], families = [], updated = '', shown = PAGE, found = [];
+  const inputs = { q: $('q'), family: $('f-family'), type: $('f-type'), group: $('f-group'), since: $('f-since') };
+
+  // ---------- search ----------
+  function readUrl() {
+    const p = new URLSearchParams(location.search);
+    inputs.q.value = p.get('q') || '';
+    for (const k of ['family', 'type', 'group', 'since']) if (p.get(k)) inputs[k].value = p.get(k);
+  }
+  function writeUrl() {
+    const p = new URLSearchParams();
+    for (const [k, el] of Object.entries(inputs)) if (el.value) p.set(k, el.value);
+    const qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }
+  function runSearch() {
+    const terms = inputs.q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const fam = inputs.family.value === '' ? -1 : +inputs.family.value;
+    const type = inputs.type.value, group = inputs.group.value;
+    let cutoff = '';
+    if (inputs.since.value) {
+      const d = new Date(updated + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - +inputs.since.value); cutoff = d.toISOString().slice(0, 10);
+    }
+    found = jobs.filter((j) => {
+      if (fam >= 0 && j.family !== fam) return false;
+      if (type === 'student' ? !(j.type === 'Internship' || j.type === 'Fellowship') : type && j.type !== type) return false;
+      if (group && j.group !== group) return false;
+      if (cutoff && j.posted < cutoff) return false;
+      return terms.every((t) => j.hay.includes(t));
+    });
+    shown = PAGE;
+    renderResults();
+    writeUrl();
+  }
+  function renderResults() {
+    const list = $('results');
+    const frag = document.createDocumentFragment();
+    for (const j of found.slice(0, shown)) {
+      const li = document.createElement('li'); li.className = 'job';
+      const a = document.createElement('a'); a.className = 'job-title'; a.href = j.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = j.title;
+      const meta = document.createElement('div'); meta.className = 'job-meta';
+      const add = (text, cls) => { if (!text) return; const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; meta.append(s); };
+      add(j.company, 'co'); add(j.location);
+      if (j.low) add(usd(j.low) + ' – ' + usd(j.high));
+      add(dayFmt.format(new Date(j.posted + 'T00:00:00Z')));
+      if (j.type && j.type !== 'Full-time') add(j.type, 'tag');
+      li.append(a, meta); frag.append(li);
+    }
+    list.replaceChildren(frag);
+    $('result-meta').textContent = found.length ? num(found.length) + (found.length === 1 ? ' role' : ' roles') + ', newest first' : '';
+    $('empty').hidden = found.length > 0;
+    $('more').hidden = found.length <= shown;
+  }
+  let timer = null;
+  $('search-form').addEventListener('submit', (e) => e.preventDefault());
+  $('search-form').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(runSearch, 120); });
+  $('search-form').addEventListener('change', runSearch);
+  $('more').addEventListener('click', () => { shown += PAGE; renderResults(); });
+
+  // ---------- views ----------
+  let breakdownDrawn = false;
+  function showView() {
+    const view = location.hash === '#breakdown' ? 'breakdown' : 'search';
+    $('view-search').hidden = view !== 'search'; $('view-breakdown').hidden = view !== 'breakdown';
+    for (const name of ['search', 'breakdown']) {
+      if (name === view) $('tab-' + name).setAttribute('aria-current', 'page'); else $('tab-' + name).removeAttribute('aria-current');
+    }
+    if (view === 'breakdown' && jobs.length && !breakdownDrawn) { drawBreakdown(); breakdownDrawn = true; }
+  }
+  window.addEventListener('hashchange', showView);
+  let resizeTimer = null;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (breakdownDrawn && !$('view-breakdown').hidden) drawWeekly(); }, 150); });
+
+  // ---------- charts ----------
+  function tipFor(el) {
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
+    return {
+      show(event, title, lines) {
+        tip.replaceChildren();
+        const t = document.createElement('div'); t.className = 'tip-title'; t.textContent = title; tip.append(t);
+        for (const [k, v] of lines) {
+          const line = document.createElement('div'); line.className = 'tip-line';
+          const a = document.createElement('span'); a.textContent = k; const b = document.createElement('span'); b.textContent = v;
+          line.append(a, b); tip.append(line);
+        }
+        tip.hidden = false;
+        const box = el.getBoundingClientRect();
+        tip.style.left = Math.max(0, Math.min(event.clientX - box.left + 14, box.width - tip.offsetWidth - 4)) + 'px';
+        tip.style.top = Math.max(0, Math.min(event.clientY - box.top + 14, box.height - tip.offsetHeight - 4)) + 'px';
+      },
+      hide() { tip.hidden = true; },
+    };
+  }
+  // rows: [{label, a, b, value, tip, onPick, range:{from,to}}]; total scales the track.
+  function bars(el, rows, total) {
+    const wrap = document.createElement('div'); wrap.className = 'bars';
+    el.replaceChildren(wrap);
+    const tip = tipFor(el);
+    for (const row of rows) {
+      const r = document.createElement('div'); r.className = 'bar-row';
+      const lab = document.createElement(row.onPick ? 'button' : 'div'); lab.className = 'bar-lab'; lab.textContent = row.label;
+      if (row.onPick) { lab.type = 'button'; lab.addEventListener('click', row.onPick); }
+      const track = document.createElement('div'); track.className = 'track';
+      if (row.range) {
+        const seg = document.createElement('span'); seg.className = 'range';
+        seg.style.left = (100 * row.range.from / total) + '%'; seg.style.width = (100 * (row.range.to - row.range.from) / total) + '%';
+        track.append(seg);
+      } else {
+        for (const [value, color] of [[row.a, 'var(--series-a)'], [row.b, 'var(--series-b)']]) {
+          if (!value) continue;
+          const seg = document.createElement('span'); seg.className = 'seg';
+          seg.style.width = 'calc(' + (100 * value / total) + '% - 2px)'; seg.style.background = color; track.append(seg);
+        }
+      }
+      const val = document.createElement('div'); val.className = 'bar-val'; val.textContent = row.value;
+      r.append(lab, track, val); wrap.append(r);
+      for (const cell of [lab, track, val]) {
+        cell.addEventListener('pointermove', (e) => tip.show(e, row.label, row.tip));
+        cell.addEventListener('pointerleave', () => tip.hide());
+      }
+    }
+  }
+  const isResearch = (j) => families[j.family] === 'Research';
+  const isStudent = (j) => j.type === 'Internship' || j.type === 'Fellowship';
+  function tally(keyOf) {
+    const m = new Map();
+    for (const j of jobs) for (const key of [].concat(keyOf(j))) {
+      if (key == null || key === '') continue;
+      const t = m.get(key) || { key, a: 0, b: 0 };
+      if (isResearch(j)) t.a++; else t.b++;
+      m.set(key, t);
+    }
+    return [...m.values()].sort((x, y) => (y.a + y.b) - (x.a + x.b));
+  }
+  const splitRows = (items, onPick) => items.map((t) => ({
+    label: t.key, a: t.a, b: t.b, value: num(t.a + t.b), onPick: onPick ? () => onPick(t.key) : null,
+    tip: [['Research', num(t.a)], ['Engineering and data science', num(t.b)]],
+  }));
+  const maxTotal = (items) => Math.max(1, ...items.map((t) => t.a + t.b));
+  function pickCompany(name) {
+    $('search-form').reset(); inputs.q.value = name; location.hash = '#search'; runSearch(); window.scrollTo(0, 0);
+  }
+  let weekly = [];
+  function drawBreakdown() {
+    $('t-roles').textContent = num(jobs.length);
+    $('t-companies').textContent = num(new Set(jobs.map((j) => j.company)).size);
+    $('t-research').textContent = num(jobs.filter(isResearch).length);
+    $('t-interns').textContent = num(jobs.filter(isStudent).length);
+
+    const byCompany = tally((j) => j.company).slice(0, 25);
+    bars($('c-companies'), splitRows(byCompany, pickCompany), maxTotal(byCompany));
+    const byGroup = tally((j) => j.group);
+    bars($('c-groups'), splitRows(byGroup), maxTotal(byGroup));
+    const byMetro = tally((j) => METROS.filter(([, re]) => re.test(j.location)).map(([name]) => name)).slice(0, 15);
+    bars($('c-metros'), splitRows(byMetro), maxTotal(byMetro));
+
+    const pay = new Map();
+    for (const j of jobs) if (j.low) { const list = pay.get(j.company) || []; list.push(j); pay.set(j.company, list); }
+    const median = (values) => { const s = [...values].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const payRows = [...pay.entries()].filter(([, list]) => list.length >= 8)
+      .map(([company, list]) => ({ company, n: list.length, low: median(list.map((j) => j.low)), high: median(list.map((j) => j.high)) }))
+      .sort((x, y) => y.high - x.high).slice(0, 25);
+    bars($('c-pay'), payRows.map((p) => ({
+      label: p.company, range: { from: p.low, to: p.high }, value: usd(p.low) + ' – ' + usd(p.high), onPick: () => pickCompany(p.company),
+      tip: [['Median low end', usd(p.low)], ['Median high end', usd(p.high)], ['Roles with a posted range', num(p.n)]],
+    })), Math.max(1, ...payRows.map((p) => p.high)));
+
+    const internMap = new Map();
+    for (const j of jobs) if (isStudent(j)) internMap.set(j.company, (internMap.get(j.company) || 0) + 1);
+    const interns = [...internMap.entries()].sort((x, y) => y[1] - x[1]).slice(0, 15);
+    bars($('c-interns'), interns.map(([company, n]) => ({
+      label: company, a: n, b: 0, value: num(n), tip: [['Internships and fellowships', num(n)]],
+      onPick: () => { $('search-form').reset(); inputs.q.value = company; inputs.type.value = 'student'; location.hash = '#search'; runSearch(); window.scrollTo(0, 0); },
+    })), Math.max(1, ...interns.map(([, n]) => n)));
+
+    const end = new Date(updated + 'T00:00:00Z'); end.setUTCDate(end.getUTCDate() - ((end.getUTCDay() + 6) % 7));
+    weekly = [];
+    for (let i = 26; i >= 1; i--) { const d = new Date(end); d.setUTCDate(d.getUTCDate() - 7 * i); weekly.push({ week: d, key: d.toISOString().slice(0, 10), a: 0, b: 0 }); }
+    const byKey = new Map(weekly.map((w) => [w.key, w]));
+    for (const j of jobs) {
+      const d = new Date(j.posted + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+      const w = byKey.get(d.toISOString().slice(0, 10)); if (w) { if (isResearch(j)) w.a++; else w.b++; }
+    }
+    drawWeekly();
+  }
+  function drawWeekly() {
+    const el = $('c-weekly');
+    const width = Math.max(280, el.clientWidth), height = 240, m = { top: 10, right: 12, bottom: 24, left: 40 };
+    const maxY = Math.max(1, ...weekly.map((w) => Math.max(w.a, w.b)));
+    const pow = Math.pow(10, Math.floor(Math.log10(maxY / 4)));
+    const tick = [1, 2, 2.5, 5, 10].map((k) => k * pow).find((t) => t * 4 >= maxY);
+    const niceMax = tick * 4;
+    const x = (i) => m.left + (width - m.left - m.right) * i / (weekly.length - 1);
+    const y = (v) => height - m.bottom - (height - m.top - m.bottom) * v / niceMax;
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+    const svg = mk('svg', { class: 'line', viewBox: `0 0 ${width} ${height}`, height, role: 'img', 'aria-label': 'Weekly count of still-open AI roles by posting week over the last 26 weeks' });
+    for (let i = 0; i <= 4; i++) {
+      const v = niceMax * i / 4;
+      svg.append(mk('line', { x1: m.left, x2: width - m.right, y1: y(v), y2: y(v), stroke: 'var(--grid)', 'stroke-width': 1 }));
+      const t = mk('text', { x: m.left - 8, y: y(v) + 4, 'text-anchor': 'end' }); t.textContent = num(Math.round(v)); svg.append(t);
+    }
+    const every = Math.ceil(weekly.length / Math.max(3, Math.floor(width / 110)));
+    weekly.forEach((w, i) => { if ((weekly.length - 1 - i) % every === 0) { const t = mk('text', { x: x(i), y: height - 6, 'text-anchor': 'middle' }); t.textContent = shortDay.format(w.week); svg.append(t); } });
+    for (const [key, color] of [['a', 'var(--series-a)'], ['b', 'var(--series-b)']]) {
+      svg.append(mk('path', { d: weekly.map((w, i) => (i ? 'L' : 'M') + x(i) + ',' + y(w[key])).join(''), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+    }
+    const rule = mk('line', { y1: m.top, y2: height - m.bottom, stroke: 'var(--text-muted)', 'stroke-width': 1, visibility: 'hidden' });
+    const dotA = mk('circle', { r: 4, fill: 'var(--series-a)', stroke: 'var(--bg)', 'stroke-width': 2, visibility: 'hidden' });
+    const dotB = mk('circle', { r: 4, fill: 'var(--series-b)', stroke: 'var(--bg)', 'stroke-width': 2, visibility: 'hidden' });
+    const hit = mk('rect', { x: m.left, y: m.top, width: width - m.left - m.right, height: height - m.top - m.bottom, fill: 'transparent' });
+    svg.append(rule, dotA, dotB, hit);
+    el.replaceChildren(svg);
+    const tip = tipFor(el);
+    hit.addEventListener('pointermove', (e) => {
+      const box = svg.getBoundingClientRect(); const px = (e.clientX - box.left) * width / box.width;
+      const i = Math.max(0, Math.min(weekly.length - 1, Math.round((px - m.left) / (width - m.left - m.right) * (weekly.length - 1))));
+      const w = weekly[i];
+      rule.setAttribute('x1', x(i)); rule.setAttribute('x2', x(i)); rule.setAttribute('visibility', 'visible');
+      dotA.setAttribute('cx', x(i)); dotA.setAttribute('cy', y(w.a)); dotA.setAttribute('visibility', 'visible');
+      dotB.setAttribute('cx', x(i)); dotB.setAttribute('cy', y(w.b)); dotB.setAttribute('visibility', 'visible');
+      const endDay = new Date(w.week); endDay.setUTCDate(endDay.getUTCDate() + 6);
+      tip.show(e, 'Week of ' + shortDay.format(w.week) + ' – ' + shortDay.format(endDay), [['Research', num(w.a)], ['Engineering and data science', num(w.b)]]);
+    });
+    hit.addEventListener('pointerleave', () => { for (const n of [rule, dotA, dotB]) n.setAttribute('visibility', 'hidden'); tip.hide(); });
+  }
+
+  // ---------- load ----------
+  fetch('data/jobs.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((data) => {
+    companies = data.companies; families = data.families; updated = data.updated;
+    jobs = data.jobs.map(([c, title, location, type, family, posted, url, low, high, workplace]) => {
+      const [company, group] = companies[c];
+      return { company, group, title, location, type, family, posted, url, low, high,
+        hay: (company + ' ' + title + ' ' + location + ' ' + type + ' ' + families[family] + ' ' + (workplace === 'remote' ? 'remote' : '')).toLowerCase() };
+    });
+    families.forEach((name, i) => inputs.family.append(new Option(name, i)));
+    [...new Set(companies.map((c) => c[1]))].filter(Boolean).sort().forEach((g) => inputs.group.append(new Option(g, g)));
+    const hiring = new Set(jobs.map((j) => j.company)).size;
+    $('headline').textContent = num(jobs.length) + ' open AI roles at ' + num(hiring) + ' companies, updated ' + dayFmt.format(new Date(updated + 'T00:00:00Z')) + '.';
+    $('about-scanned').textContent = 'filtered from ' + num(data.scanned.jobs) + ' open roles at ' + num(data.scanned.companies) + ' companies';
+    readUrl(); runSearch(); showView();
+  }).catch(() => { $('headline').textContent = 'The role list could not be loaded. Try reloading the page.'; });
+  showView();
+})();
+</script>
+</body>
+</html>
