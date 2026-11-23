@@ -225,8 +225,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     const p = new URLSearchParams(location.search);
     inputs.q.value = p.get('q') || '';
     for (const k of ['family', 'type', 'group', 'since', 'metro', 'pay', 'sort']) if (p.get(k)) inputs[k].value = p.get(k);
-    fillCompanies();
-    if (p.get('company')) inputs.company.value = p.get('company');
+    if (p.get('company')) { inputs.company.append(new Option(p.get('company'), p.get('company'))); inputs.company.value = p.get('company'); }
   }
   function writeUrl() {
     const p = new URLSearchParams();
@@ -234,37 +233,42 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     const qs = p.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   }
-  // The company list follows the kind-of-company filter and shows how many AI roles each has.
+  // The company list shows how many roles each company has under the other filters in use.
   let companyCounts = new Map();
   function fillCompanies() {
-    const group = inputs.group.value, keep = inputs.company.value;
-    const names = companies.filter((c) => companyCounts.has(c[0]) && (!group || c[1] === group)).map((c) => c[0]);
-    inputs.company.replaceChildren(new Option('All companies', ''), ...names.map((n) => new Option(n + ' (' + num(companyCounts.get(n)) + ')', n)));
-    inputs.company.value = names.includes(keep) ? keep : '';
+    const keep = inputs.company.value;
+    const names = companies.map((c) => c[0]).filter((n) => companyCounts.has(n) || n === keep);
+    inputs.company.replaceChildren(new Option('All companies', ''), ...names.map((n) => new Option(n + ' (' + num(companyCounts.get(n) || 0) + ')', n)));
+    inputs.company.value = keep;
   }
   function runSearch() {
     const terms = inputs.q.value.toLowerCase().split(/\s+/).filter(Boolean);
     const fam = inputs.family.value === '' ? -1 : +inputs.family.value;
-    const type = inputs.type.value, group = inputs.group.value, company = inputs.company.value;
+    const type = inputs.type.value, group = inputs.group.value;
     const metro = METROS.find(([name]) => name === inputs.metro.value);
     const pay = +inputs.pay.value || 0;
     let cutoff = '';
     if (inputs.since.value) {
       const d = new Date(updated + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - +inputs.since.value); cutoff = d.toISOString().slice(0, 10);
     }
-    found = jobs.filter((j) => {
+    const others = jobs.filter((j) => {
       if (fam >= 0 && j.family !== fam) return false;
       // Many boards do not label employment type; unlabelled roles are nearly all full-time, so count them as such.
       if (type === 'student' ? !(j.type === 'Internship' || j.type === 'Fellowship') : type === 'Full-time' ? !(j.type === 'Full-time' || j.type === '') : type && j.type !== type) return false;
       if (group && j.group !== group) return false;
-      if (company && j.company !== company) return false;
       if (metro && !metro[1].test(j.location)) return false;
       if (pay && !(j.high >= pay)) return false;
       if (cutoff && j.posted < cutoff) return false;
       return terms.every((t) => j.hay.includes(t));
     });
+    companyCounts = new Map();
+    for (const j of others) companyCounts.set(j.company, (companyCounts.get(j.company) || 0) + 1);
+    if (inputs.company.value && group && !companies.some((c) => c[0] === inputs.company.value && c[1] === group)) inputs.company.value = '';
+    fillCompanies();
+    const company = inputs.company.value;
+    found = company ? others.filter((j) => j.company === company) : others;
     // Sorting by pay puts roles with no posted pay last; the list is already newest first.
-    if (inputs.sort.value === 'pay') found.sort((x, y) => (y.high || 0) - (x.high || 0));
+    if (inputs.sort.value === 'pay') found = [...found].sort((x, y) => (y.high || 0) - (x.high || 0));
     shown = PAGE;
     renderResults();
     writeUrl();
@@ -291,7 +295,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
   let timer = null;
   $('search-form').addEventListener('submit', (e) => e.preventDefault());
   $('search-form').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(runSearch, 120); });
-  $('search-form').addEventListener('change', (e) => { if (e.target === inputs.group) fillCompanies(); runSearch(); });
+  $('search-form').addEventListener('change', runSearch);
   $('more').addEventListener('click', () => { shown += PAGE; renderResults(); });
 
   // ---------- views ----------
@@ -304,7 +308,14 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     }
     if (view === 'breakdown' && jobs.length && !breakdownDrawn) { drawBreakdown(); breakdownDrawn = true; }
   }
+  function go(view) {
+    if (location.hash !== '#' + view) history.pushState(null, '', location.pathname + location.search + '#' + view);
+    showView();
+  }
+  for (const name of ['search', 'breakdown']) $('tab-' + name).addEventListener('click', (e) => { e.preventDefault(); go(name); });
+  document.querySelector('.nav-name').addEventListener('click', (e) => { e.preventDefault(); go('search'); });
   window.addEventListener('hashchange', showView);
+  window.addEventListener('popstate', showView);
   let resizeTimer = null;
   window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (breakdownDrawn && !$('view-breakdown').hidden) drawWeekly(); }, 150); });
 
@@ -375,7 +386,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
   }));
   const maxTotal = (items) => Math.max(1, ...items.map((t) => t.a + t.b));
   function pickCompany(name) {
-    $('search-form').reset(); fillCompanies(); inputs.company.value = name; location.hash = '#search'; runSearch(); window.scrollTo(0, 0);
+    $('search-form').reset(); inputs.company.append(new Option(name, name)); inputs.company.value = name; go('search'); runSearch(); window.scrollTo(0, 0);
   }
   let weekly = [];
   function drawBreakdown() {
@@ -407,7 +418,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     const interns = [...internMap.entries()].sort((x, y) => y[1] - x[1]).slice(0, 15);
     bars($('c-interns'), interns.map(([company, n]) => ({
       label: company, a: n, b: 0, value: num(n), tip: [['Internships and fellowships', num(n)]],
-      onPick: () => { $('search-form').reset(); fillCompanies(); inputs.company.value = company; inputs.type.value = 'student'; location.hash = '#search'; runSearch(); window.scrollTo(0, 0); },
+      onPick: () => { $('search-form').reset(); inputs.company.append(new Option(company, company)); inputs.company.value = company; inputs.type.value = 'student'; go('search'); runSearch(); window.scrollTo(0, 0); },
     })), Math.max(1, ...interns.map(([, n]) => n)));
 
     const end = new Date(updated + 'T00:00:00Z'); end.setUTCDate(end.getUTCDate() - ((end.getUTCDay() + 6) % 7));
@@ -472,7 +483,6 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     });
     families.forEach((name, i) => inputs.family.append(new Option(name, i)));
     [...new Set(companies.map((c) => c[1]))].filter(Boolean).sort().forEach((g) => inputs.group.append(new Option(g, g)));
-    for (const j of jobs) companyCounts.set(j.company, (companyCounts.get(j.company) || 0) + 1);
     METROS.filter(([, re]) => jobs.some((j) => re.test(j.location))).forEach(([name]) => inputs.metro.append(new Option(name, name)));
     const hiring = new Set(jobs.map((j) => j.company)).size;
     $('headline').textContent = num(jobs.length) + ' open AI roles at ' + num(hiring) + ' companies, updated ' + dayFmt.format(new Date(updated + 'T00:00:00Z')) + '.';

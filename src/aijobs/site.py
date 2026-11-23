@@ -35,10 +35,23 @@ def _annual_usd(row: sqlite3.Row) -> tuple[int | None, int | None]:
     return round(low), round(high)
 
 
+def _posting_url(row: sqlite3.Row, companies: dict[str, dict]) -> str:
+    """Link to the specific posting.
+
+    Some companies point their Greenhouse links at their own careers page, and several of
+    those pages only show the full list of jobs. Greenhouse's own page for the job always
+    shows that job, so use it for those companies.
+    """
+    if row["source"] == "greenhouse" and "greenhouse.io" not in row["url"]:
+        board = companies[row["company"]]["board"]
+        return f"https://job-boards.greenhouse.io/embed/job_app?for={board}&token={row['source_id']}"
+    return row["url"]
+
+
 def export(conn: sqlite3.Connection, companies: dict[str, dict], out_dir: Path) -> dict:
     """Write docs/data/jobs.json and return a summary of what was written."""
     rows = conn.execute(
-        "SELECT company, title, description, location, employment_type, workplace_type, posted_at, first_seen,"
+        "SELECT company, source, source_id, title, description, location, employment_type, workplace_type, posted_at, first_seen,"
         " url, comp_min, comp_max, comp_currency, comp_interval, last_seen FROM jobs WHERE closed_at IS NULL"
     ).fetchall()
     slugs = sorted({r["company"] for r in rows if r["company"] in companies}, key=lambda s: companies[s]["name"].lower())
@@ -61,7 +74,7 @@ def export(conn: sqlite3.Connection, companies: dict[str, dict], out_dir: Path) 
             TYPES.get(r["employment_type"], ""),
             FAMILIES.index(family),
             (r["posted_at"] or r["first_seen"])[:10],
-            r["url"],
+            _posting_url(r, companies),
             low,
             high,
             r["workplace_type"] or "",
