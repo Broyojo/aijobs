@@ -2,7 +2,7 @@
 # group is the kind of company, used for filtering and breakdowns.
 # source is the hiring platform adapter (greenhouse | ashby | lever | gem |
 # workable | workday) or a custom careers-site adapter (google | meta | microsoft |
-# amazon | apple);
+# amazon | apple | sakana);
 # board is the company's identifier on that platform.
 
 # Frontier labs
@@ -69,6 +69,7 @@ nvidia = { name = "Nvidia", source = "workday", board = "nvidia.wd5.myworkdayjob
 spacex = { name = "SpaceX", source = "greenhouse", board = "spacex", group = "Robotics & autonomy" }
 
 # Neolabs (new research-first labs)
+sakana = { name = "Sakana AI", source = "sakana", board = "", group = "Neolabs" }
 humansand = { name = "Humans&", source = "ashby", board = "humans-and", group = "Neolabs" }
 ami = { name = "AMI Labs", source = "ashby", board = "ami", group = "Neolabs" }
 ineffable = { name = "Ineffable Intelligence", source = "ashby", board = "ineffable", group = "Neolabs" }
@@ -299,3 +300,109 @@ sony = { name = "Sony", source = "workday", board = "sonyglobal.wd1.myworkdayjob
 samsung = { name = "Samsung", source = "workday", board = "sec.wd3.myworkdayjobs.com/sec/Samsung_Careers", group = "Tech companies" }
 snap = { name = "Snap", source = "workday", board = "snapchat.wd1.myworkdayjobs.com/snapchat/snap", group = "Tech companies" }
 bostondynamics = { name = "Boston Dynamics", source = "workday", board = "bostondynamics.wd1.myworkdayjobs.com/bostondynamics/Boston_Dynamics", group = "Tech companies" }
+
+# European labs and startups
+deepl = { name = "DeepL", source = "ashby", board = "deepl", group = "Applied AI" }
+helsing = { name = "Helsing", source = "greenhouse", board = "helsing", group = "Robotics & autonomy" }
+alephalpha = { name = "Aleph Alpha", source = "ashby", board = "alephalpha", group = "Neolabs" }
+photoroom = { name = "Photoroom", source = "ashby", board = "photoroom", group = "Applied AI" }
+dust = { name = "Dust", source = "ashby", board = "dust", group = "Applied AI" }
+owkin = { name = "Owkin", source = "ashby", board = "owkin", group = "Neolabs" }
+nabla = { name = "Nabla", source = "ashby", board = "nabla", group = "Applied AI" }
+n8n = { name = "n8n", source = "ashby", board = "n8n", group = "Applied AI" }
+parloa = { name = "Parloa", source = "ashby", board = "parloa", group = "Applied AI" }
+legora = { name = "Legora", source = "ashby", board = "legora", group = "Applied AI" }
+polyai = { name = "PolyAI", source = "greenhouse", board = "polyai", group = "Applied AI" }
+speechmatics = { name = "Speechmatics", source = "greenhouse", board = "speechmatics", group = "Applied AI" }
+faculty = { name = "Faculty", source = "ashby", board = "faculty", group = "Applied AI" }
+tractable = { name = "Tractable", source = "ashby", board = "tractable", group = "Applied AI" }
+physicsx = { name = "PhysicsX", source = "greenhouse", board = "physicsx", group = "Neolabs" }
+graphcore = { name = "Graphcore", source = "greenhouse", board = "graphcore", group = "Compute & chips" }
+cradle = { name = "Cradle", source = "ashby", board = "cradlebio", group = "Neolabs" }
+sereact = { name = "Sereact", source = "ashby", board = "sereact", group = "Robotics & autonomy" }
+agilerobots = { name = "Agile Robots", source = "workable", board = "agile-robots", group = "Robotics & autonomy" }
+weaviate = { name = "Weaviate", source = "ashby", board = "weaviate", group = "Applied AI" }
+deepset = { name = "deepset", source = "ashby", board = "deepsetai", group = "Applied AI" }
+fluidstack = { name = "Fluidstack", source = "ashby", board = "fluidstack", group = "Compute & chips" }
+
+# More safety, evals and AI security
+elicit = { name = "Elicit", source = "ashby", board = "elicit", group = "Applied AI" }
+aestudio = { name = "AE Studio", source = "greenhouse", board = "aestudio", group = "Safety & nonprofits" }
+haizelabs = { name = "Haize Labs", source = "greenhouse", board = "haizelabs", group = "Safety & nonprofits" }
+hiddenlayer = { name = "HiddenLayer", source = "greenhouse", board = "hiddenlayer", group = "Applied AI" }
+ukaisecurityinstitute = { name = "UK AI Security Institute", source = "greenhouse", board = "aisi", group = "Safety & nonprofits" }
+
+# More neolabs
+aaru = { name = "Aaru", source = "ashby", board = "aaru", group = "Neolabs" }
+fundamental = { name = "Fundamental", source = "ashby", board = "fundamental", group = "Neolabs" }
+neocognition = { name = "NeoCognition", source = "ashby", board = "neocognition", group = "Neolabs" }
+projectprometheus = { name = "Project Prometheus", source = "ashby", board = "prometheus", group = "Neolabs" }
+universalagi = { name = "UniversalAGI", source = "ashby", board = "universalagi", group = "Neolabs" }
+inflectionai = { name = "Inflection AI", source = "greenhouse", board = "inflectionai", group = "Neolabs" }
+deepgram = { name = "Deepgram", source = "ashby", board = "deepgram", group = "Applied AI" }
+symbolica = { name = "Symbolica", source = "gem", board = "symbolica", group = "Neolabs" }
+sarvamai = { name = "Sarvam AI", source = "ashby", board = "sarvam", group = "Neolabs" }
+nomic = { name = "Nomic", source = "ashby", board = "nomic", group = "Neolabs" }
+extropic = { name = "Extropic", source = "ashby", board = "extropic", group = "Neolabs" }
+normalcomputing = { name = "Normal Computing", source = "ashby", board = "normalcomputing", group = "Neolabs" }
+rerun = { name = "Rerun", source = "ashby", board = "rerun", group = "Neolabs" }
+
+# AI for science and biology
+insitro = { name = "Insitro", source = "ashby", board = "insitro", group = "Neolabs" }
+generatebiomedicines = { name = "Generate Biomedicines", source = "greenhouse", board = "generatebiomedicines", group = "Neolabs" }
+iambictherapeutics = { name = "Iambic Therapeutics", source = "ashby", board = "iambic-therapeutics", group = "Neolabs" }
+profluent = { name = "Profluent", source = "greenhouse", board = "profluent", group = "Neolabs" }
+altoslabs = { name = "Altos Labs", source = "greenhouse", board = "altoslabs", group = "Neolabs" }
+newlimit = { name = "NewLimit", source = "greenhouse", board = "newlimit", group = "Neolabs" }
+enveda = { name = "Enveda", source = "lever", board = "enveda", group = "Neolabs" }
+inceptive = { name = "Inceptive", source = "greenhouse", board = "inceptive", group = "Neolabs" }
+dynotherapeutics = { name = "Dyno Therapeutics", source = "greenhouse", board = "dynotherapeutics", group = "Neolabs" }
+absci = { name = "Absci", source = "ashby", board = "absci", group = "Neolabs" }
+noetik = { name = "Noetik", source = "greenhouse", board = "noetik", group = "Neolabs" }
+genesismolecularai = { name = "Genesis Molecular AI", source = "ashby", board = "genesis-molecular-ai", group = "Neolabs" }
+achira = { name = "Achira", source = "ashby", board = "achira", group = "Neolabs" }
+
+# More agents, coding tools and applied AI
+speak = { name = "Speak", source = "ashby", board = "speak", group = "Applied AI" }
+descript = { name = "Descript", source = "greenhouse", board = "descript", group = "Applied AI" }
+gamma = { name = "Gamma", source = "ashby", board = "gamma", group = "Applied AI" }
+cresta = { name = "Cresta", source = "greenhouse", board = "cresta", group = "Applied AI" }
+observeai = { name = "Observe.AI", source = "greenhouse", board = "observeai", group = "Applied AI" }
+intercom = { name = "Intercom", source = "greenhouse", board = "intercom", group = "Applied AI" }
+assemblyai = { name = "AssemblyAI", source = "greenhouse", board = "assemblyai", group = "Applied AI" }
+bolt = { name = "Bolt", source = "greenhouse", board = "stackblitz", group = "Applied AI" }
+unstructured = { name = "Unstructured", source = "ashby", board = "unstructured", group = "Applied AI" }
+chroma = { name = "Chroma", source = "ashby", board = "trychroma", group = "Applied AI" }
+lightningai = { name = "Lightning AI", source = "greenhouse", board = "lightningai", group = "Compute & chips" }
+tennr = { name = "Tennr", source = "ashby", board = "tennr", group = "Applied AI" }
+distyl = { name = "Distyl", source = "ashby", board = "distyl", group = "Applied AI" }
+cline = { name = "Cline", source = "greenhouse", board = "cline", group = "Applied AI" }
+e2b = { name = "E2B", source = "ashby", board = "e2b", group = "Compute & chips" }
+letta = { name = "Letta", source = "ashby", board = "letta", group = "Applied AI" }
+zed = { name = "Zed", source = "ashby", board = "zed", group = "Applied AI" }
+greptile = { name = "Greptile", source = "ashby", board = "greptile", group = "Applied AI" }
+coderabbit = { name = "CodeRabbit", source = "ashby", board = "coderabbit", group = "Applied AI" }
+
+# More chips and compute
+matx = { name = "MatX", source = "ashby", board = "matx", group = "Compute & chips" }
+asteralabs = { name = "Astera Labs", source = "greenhouse", board = "asteralabs", group = "Compute & chips" }
+furiosaai = { name = "FuriosaAI", source = "greenhouse", board = "furiosaai", group = "Compute & chips" }
+tensorwave = { name = "TensorWave", source = "ashby", board = "tensorwave", group = "Compute & chips" }
+hyperbolic = { name = "Hyperbolic", source = "ashby", board = "hyperbolic", group = "Compute & chips" }
+fal = { name = "Fal", source = "ashby", board = "fal-ai", group = "Compute & chips" }
+
+# More robotics and autonomy (2)
+pathrobotics = { name = "Path Robotics", source = "greenhouse", board = "pathrobotics", group = "Robotics & autonomy" }
+picklerobot = { name = "Pickle Robot", source = "lever", board = "picklerobot", group = "Robotics & autonomy" }
+weaverobotics = { name = "Weave Robotics", source = "ashby", board = "weave", group = "Robotics & autonomy" }
+tutorintelligence = { name = "Tutor Intelligence", source = "ashby", board = "tutor-intelligence", group = "Robotics & autonomy" }
+robustai = { name = "Robust AI", source = "lever", board = "robust-ai", group = "Robotics & autonomy" }
+outrider = { name = "Outrider", source = "greenhouse", board = "outrider", group = "Robotics & autonomy" }
+agtonomy = { name = "Agtonomy", source = "lever", board = "agtonomy", group = "Robotics & autonomy" }
+skyryse = { name = "Skyryse", source = "greenhouse", board = "skyryse", group = "Robotics & autonomy" }
+reliablerobotics = { name = "Reliable Robotics", source = "ashby", board = "reliable-robotics", group = "Robotics & autonomy" }
+merlinlabs = { name = "Merlin Labs", source = "lever", board = "merlinlabs", group = "Robotics & autonomy" }
+weride = { name = "WeRide", source = "lever", board = "weride", group = "Robotics & autonomy" }
+
+# Institutes and others
+chanzuckerberginitiative = { name = "Chan Zuckerberg Initiative", source = "greenhouse", board = "chanzuckerberginitiative", group = "Neolabs" }
