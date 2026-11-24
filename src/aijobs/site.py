@@ -70,13 +70,19 @@ def _clean(value: str | None, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+def _plausible_salary(low: float, high: float) -> bool:
+    """A yearly US-dollar range worth showing. Postings sometimes carry typos (an extra digit)
+    or placeholder ranges, which would otherwise top the highest-pay sort."""
+    return 30_000 <= low <= high <= 1_500_000 and high <= 6 * low
+
+
 def _annual_usd(row: sqlite3.Row) -> tuple[int | None, int | None]:
     low, high = row["comp_min"], row["comp_max"]
     if not low or not high or row["employment_type"] in ("intern", "fellowship"):
         return None, None
     if (row["comp_currency"] or "USD") != "USD" or row["comp_interval"] not in (None, "year"):
         return None, None
-    if not 40_000 <= low <= high <= 3_000_000:
+    if not _plausible_salary(low, high):
         return None, None
     return round(low), round(high)
 
@@ -143,7 +149,7 @@ def export(conn: sqlite3.Connection, companies: dict[str, dict], out_dir: Path) 
         if low is None and record.get("pay_max", 0) > 0 and record.get("pay_currency") == "USD":
             # The board gave no pay; use what the posting text states.
             lo, hi, period = record.get("pay_min") or record["pay_max"], record["pay_max"], record.get("pay_period")
-            if period == "year" and 30_000 <= lo <= hi <= 3_000_000 and r["employment_type"] not in ("intern", "fellowship"):
+            if period == "year" and _plausible_salary(lo, hi) and r["employment_type"] not in ("intern", "fellowship"):
                 low, high = round(lo), round(hi)
             elif period in ("hour", "week", "month") and 0 < lo <= hi:
                 amount = f"${lo:,.0f}" if lo == hi else f"${lo:,.0f}–${hi:,.0f}"
