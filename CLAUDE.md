@@ -19,11 +19,26 @@ roles that match `profile.md`.
 
 `docs/` is served by GitHub Pages at https://broyojo.com/aijobs/ (source: main branch, /docs).
 It is one static page, `docs/index.html`, that searches `docs/data/jobs.json` in the browser.
-To update it: `uv run aijobs fetch`, `uv run aijobs site`, commit `docs/`, push. Everything in
+To update it: `uv run aijobs fetch`, `aijobs classify --batch` then `--collect`,
+`uv run aijobs site`, commit `docs/`, push. Everything in
 `docs/` is public; the database, `profile.md` and the rest of the repo are not.
 
-Which roles count as AI roles is decided by `src/aijobs/classify.py` (title and description
-rules, tuned for recall). Companies carry a `group` in `companies.toml` that the rules use.
+Which roles are listed is decided in two steps. `src/aijobs/classify.py` holds cheap keyword
+rules that pick the candidates worth reading (anything technical with an ML signal).
+`src/aijobs/llm.py` then has Claude Haiku read each candidate once and return a structured
+record: AI job or not, kind, topics, keywords, seniority, degree, internship term, eligibility,
+visa, work arrangement, pay from the text and a one-line summary. Records live in the
+`ai_verdicts` table, keyed to the posting's content hash and the prompt version, so a role is
+only re-read when its posting or the instructions change.
+
+- `uv run aijobs classify --batch` submits unread candidates to the batch API (half price);
+  `uv run aijobs classify --collect` stores finished results. Without `--batch` it runs now.
+- API calls must bypass the local Claude Code proxy: prefix with `NO_PROXY=api.anthropic.com`.
+- `site.py` lists a role when the model says yes or gives it an AI kind, or when an earlier
+  reading said yes and the current one typed it `software_engineering` or `ai_hardware`
+  (the "wider" rule the user chose on 2026-11-23; dropping that last clause gives the stricter list).
+- The agreed definition: an AI job is one where the work itself is ML. A regular software,
+  hardware, sales or operations role at an AI company is not.
 
 ## Layout
 

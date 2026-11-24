@@ -54,6 +54,7 @@ select { font: inherit; font-size: 0.85rem; min-width: 0; color: var(--text); ba
 .results { list-style: none; }
 .job { padding: 0.8rem 0; border-bottom: 1px solid var(--divider); }
 .job-title { font-weight: 500; overflow-wrap: anywhere; }
+.job-summary { font-size: 0.9rem; margin-top: 0.1rem; max-width: 75ch; }
 .job-meta { color: var(--text-muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.15rem 0.6rem; margin-top: 0.1rem; }
 .job-meta .co { color: var(--text); }
 .tag { background: var(--tag-bg); color: var(--tag-text); font-size: 0.72rem; padding: 0.05rem 0.45rem; border-radius: 4px; white-space: nowrap; align-self: center; }
@@ -107,7 +108,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
 
   <section id="view-search">
     <form id="search-form">
-      <input class="search-box" id="q" type="search" placeholder="Search roles, companies, cities — e.g. reinforcement learning intern" aria-label="Search AI roles" autocomplete="off">
+      <input class="search-box" id="q" type="search" placeholder="Search roles, companies, cities, tools — e.g. reinforcement learning intern, JAX, Lean" aria-label="Search AI roles" autocomplete="off">
       <div class="filters">
         <select id="f-family" aria-label="Kind of role"><option value="">All kinds of role</option></select>
         <select id="f-topic" aria-label="Topic"><option value="">All topics</option></select>
@@ -191,8 +192,8 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     <div class="about">
       <h2>About this page</h2>
       <p>Roles are collected from each company's own job board or careers site, <span id="about-scanned">across the companies tracked</span>. Every link goes to the original posting.</p>
-      <p>A role is listed only when the work itself is machine learning: building, training, evaluating, serving or studying models, or building systems with a model at their centre, such as agents and the environments and infrastructure around them. A general software, hardware, sales or operations role is left out even at an AI lab. Each candidate role is read by a language model, which makes that call from the title and the start of the description, and assigns the kind of role and its topics. It leans towards including a role when in doubt, so a few loosely related roles appear and some real ones are still missed.</p>
-      <p>Pay is shown only where a company publishes a base salary range in US dollars per year, which is about a quarter of the roles here, so the pay filters leave out everything else. The list is a snapshot and can lag the company's site; a role may have closed since.</p>
+      <p>A role is listed only when the work itself is machine learning: building, training, evaluating, serving or studying models, or building systems with a model at their centre, such as agents and the environments and infrastructure around them. A general software, hardware, sales or operations role is left out even at an AI lab. Each candidate role is read by a language model, which makes that call from the title and the full description. It also writes the one-line summary and picks out the kind of role, topics, internship term and the tools and methods the posting names, which the search box covers. It leans towards including a role when in doubt, so a few loosely related roles appear and some real ones are still missed.</p>
+      <p>Pay is shown where a company publishes it, either as a field on its job board or in the posting text. The pay filters use yearly US-dollar ranges only, so roles without one, including internships paid by the hour or month, are left out of them. The list is a snapshot and can lag the company's site; a role may have closed since.</p>
       <p>This is a personal project and is not affiliated with any company listed.</p>
     </div>
   </section>
@@ -243,7 +244,9 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     inputs.company.value = keep;
   }
   function runSearch() {
-    const terms = inputs.q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    // Each word must start a word in the role's text, so "lean" finds Lean but not "clean".
+    const terms = inputs.q.value.toLowerCase().split(/\s+/).filter(Boolean)
+      .map((t) => new RegExp('(^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     const fam = inputs.family.value === '' ? -1 : +inputs.family.value;
     const topic = inputs.topic.value === '' ? -1 : +inputs.topic.value;
     const type = inputs.type.value, group = inputs.group.value;
@@ -262,7 +265,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
       if (metro && !metro[1].test(j.location)) return false;
       if (pay && !(j.high >= pay)) return false;
       if (cutoff && j.posted < cutoff) return false;
-      return terms.every((t) => j.hay.includes(t));
+      return terms.every((t) => t.test(j.hay));
     });
     companyCounts = new Map();
     for (const j of others) companyCounts.set(j.company, (companyCounts.get(j.company) || 0) + 1);
@@ -285,11 +288,14 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
       const meta = document.createElement('div'); meta.className = 'job-meta';
       const add = (text, cls) => { if (!text) return; const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; meta.append(s); };
       add(j.company, 'co'); add(j.location);
-      if (j.low) add(usd(j.low) + ' – ' + usd(j.high));
+      if (j.low) add(usd(j.low) + ' – ' + usd(j.high)); else if (j.payText) add(j.payText);
       add(dayFmt.format(new Date(j.posted + 'T00:00:00Z')));
       if (j.type && j.type !== 'Full-time') add(j.type, 'tag');
+      if (j.term) add(j.term, 'tag');
       for (const t of j.topics) add(topics[t], 'tag');
-      li.append(a, meta); frag.append(li);
+      li.append(a);
+      if (j.summary) { const p = document.createElement('div'); p.className = 'job-summary'; p.textContent = j.summary; li.append(p); }
+      li.append(meta); frag.append(li);
     }
     list.replaceChildren(frag);
     $('result-meta').textContent = found.length ? num(found.length) + (found.length === 1 ? ' role' : ' roles') + (inputs.sort.value === 'pay' ? ', highest posted pay first' : ', newest first') : '';
@@ -480,10 +486,10 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
   // ---------- load ----------
   fetch('data/jobs.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((data) => {
     companies = data.companies; families = data.families; topics = data.topics || []; updated = data.updated;
-    jobs = data.jobs.map(([c, title, location, type, family, posted, url, low, high, workplace, jobTopics]) => {
+    jobs = data.jobs.map(([c, title, location, type, family, posted, url, low, high, workplace, jobTopics, summary, keywords, term, payText, seniority, degree]) => {
       const [company, group] = companies[c];
-      return { company, group, title, location, type, family, posted, url, low, high, topics: jobTopics || [],
-        hay: (company + ' ' + title + ' ' + location + ' ' + type + ' ' + families[family] + ' ' + (jobTopics || []).map((t) => topics[t]).join(' ') + ' ' + (workplace === 'remote' ? 'remote' : '')).toLowerCase() };
+      return { company, group, title, location, type, family, posted, url, low, high, topics: jobTopics || [], summary: summary || '', term: term || '', payText: payText || '',
+        hay: (company + ' ' + title + ' ' + location + ' ' + type + ' ' + families[family] + ' ' + (jobTopics || []).map((t) => topics[t]).join(' ') + ' ' + (workplace === 'remote' ? 'remote' : '') + ' ' + (keywords || []).join(' ') + ' ' + (summary || '') + ' ' + (term || '') + ' ' + (seniority || '') + ' ' + (degree || '')).toLowerCase() };
     });
     families.forEach((name, i) => inputs.family.append(new Option(name, i)));
     topics.forEach((name, i) => inputs.topic.append(new Option(name, i)));

@@ -21,23 +21,39 @@ FAMILIES = list(KINDS.values())
 TOPICS = {
     "llms": "LLMs",
     "agents": "Agents",
+    "coding_agents": "Coding agents",
+    "computer_use": "Computer use",
     "reinforcement_learning": "Reinforcement learning",
     "training": "Training",
-    "inference": "Inference",
-    "evals": "Evals",
+    "inference_performance": "Inference and performance",
+    "evals_benchmarks": "Evals and benchmarks",
+    "datasets": "Datasets",
+    "ml_platform": "ML platform",
     "safety_alignment": "Safety and alignment",
     "interpretability": "Interpretability",
-    "robotics": "Robotics",
+    "ai_security": "AI security",
+    "multimodal": "Multimodal",
     "computer_vision": "Computer vision",
     "speech_audio": "Speech and audio",
+    "generative_media": "Generative media",
+    "world_models_simulation": "World models and simulation",
+    "robotics": "Robotics",
+    "autonomous_driving": "Autonomous driving",
     "recommendation_search": "Recommendation and search",
     "ai_for_science": "AI for science",
-    "ml_infrastructure": "ML infrastructure",
+    "formal_methods": "Formal methods",
     "ai_hardware": "AI hardware",
-    "data": "Data",
-    "quant_finance": "Quant finance",
-    "generative_media": "Generative media",
+    "quantitative_finance": "Quantitative finance",
+    "causal_inference_experimentation": "Causal inference and experimentation",
 }
+# Non-AI types the model can assign that still count when an earlier, more lenient reading said yes.
+NEAR_MISS_KINDS = {"software_engineering", "ai_hardware"}
+SENIORITY = {
+    "intern": "Intern", "new_grad": "New grad", "mid": "Mid-level", "senior": "Senior",
+    "staff_principal": "Staff or principal", "manager": "Manager", "executive": "Executive",
+}
+DEGREES = {"bachelors": "Bachelor's", "masters": "Master's", "phd": "PhD"}
+RECORD_TYPES = {"full_time": "Full-time", "internship": "Internship", "fellowship_residency": "Fellowship", "contract": "Contract", "part_time": "Part-time"}
 
 TYPES = {
     "full_time": "Full-time",
@@ -89,7 +105,8 @@ def export(conn: sqlite3.Connection, companies: dict[str, dict], out_dir: Path) 
     scanned_per_company = dict.fromkeys(slugs, 0)
 
     verdicts = {
-        r["job_id"]: r for r in conn.execute("SELECT job_id, content_hash, ai_job, kind, topics FROM ai_verdicts")
+        r["job_id"]: r
+        for r in conn.execute("SELECT job_id, ai_job, kind, topics, record, prior_yes, prior_kind FROM ai_verdicts")
     }
     topic_keys = list(TOPICS)
     judged = unjudged = 0
@@ -100,13 +117,18 @@ def export(conn: sqlite3.Connection, companies: dict[str, dict], out_dir: Path) 
             continue
         scanned_per_company[r["company"]] += 1
         verdict = verdicts.get(r["id"])
+        record = json.loads(verdict["record"]) if verdict and verdict["record"] else {}
         if verdict:
-            # The model read this role: its answer decides.
+            # The model read this role. It is listed when the model says yes or gives it an AI kind,
+            # or when an earlier, more lenient reading said yes and this one only moved it to a near miss.
             judged += 1
-            if not verdict["ai_job"] or verdict["kind"] not in KINDS:
-                continue
-            family = KINDS[verdict["kind"]]
-            topics = [topic_keys.index(t) for t in json.loads(verdict["topics"]) if t in TOPICS]
+            kind = verdict["kind"]
+            if kind not in KINDS:
+                if not (verdict["ai_job"] or (verdict["prior_yes"] and kind in NEAR_MISS_KINDS)):
+                    continue
+                kind = verdict["prior_kind"] if verdict["prior_kind"] in KINDS else "applied_ai"
+            family = KINDS[kind]
+            topics = [topic_keys.index(t) for t in json.loads(verdict["topics"]) if t in TOPICS][:2]
         else:
             # No verdict. Roles the rules never sent to the model have no ML signal and stay out;
             # a candidate the model has not answered for yet is kept only if its title names AI work.
@@ -117,18 +139,37 @@ def export(conn: sqlite3.Connection, companies: dict[str, dict], out_dir: Path) 
             family = "Research" if "research" in r["title"].lower() or "scientist" in r["title"].lower() else "ML engineering"
             topics = []
         low, high = _annual_usd(r)
+        pay_text = ""
+        if low is None and record.get("pay_max", 0) > 0 and record.get("pay_currency") == "USD":
+            # The board gave no pay; use what the posting text states.
+            lo, hi, period = record.get("pay_min") or record["pay_max"], record["pay_max"], record.get("pay_period")
+            if period == "year" and 30_000 <= lo <= hi <= 3_000_000 and r["employment_type"] not in ("intern", "fellowship"):
+                low, high = round(lo), round(hi)
+            elif period in ("hour", "week", "month") and 0 < lo <= hi:
+                amount = f"${lo:,.0f}" if lo == hi else f"${lo:,.0f}–${hi:,.0f}"
+                pay_text = f"{amount} per {period}"
+        term = ""
+        if record.get("term_year"):
+            season = record.get("term_season")
+            term = f"{season.capitalize()} {record['term_year']}" if season and season != "not_stated" else str(record["term_year"])
         jobs.append([
             index[r["company"]],
             _clean(r["title"], 140),
             _clean(r["location"], 90),
-            TYPES.get(r["employment_type"], ""),
+            TYPES.get(r["employment_type"]) or RECORD_TYPES.get(record.get("employment_type"), ""),
             FAMILIES.index(family),
             (r["posted_at"] or r["first_seen"])[:10],
             _posting_url(r, companies),
             low,
             high,
-            r["workplace_type"] or "",
+            r["workplace_type"] or (record.get("work_arrangement") if record.get("work_arrangement") != "not_stated" else "") or "",
             topics,
+            _clean(record.get("summary"), 220),
+            record.get("keywords", [])[:8],
+            term,
+            pay_text,
+            SENIORITY.get(record.get("seniority"), ""),
+            DEGREES.get(record.get("degree_required"), ""),
         ])
     jobs.sort(key=lambda j: j[5], reverse=True)
 
