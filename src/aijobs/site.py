@@ -112,7 +112,7 @@ def export(conn: sqlite3.Connection, companies: dict[str, dict], out_dir: Path) 
 
     verdicts = {
         r["job_id"]: r
-        for r in conn.execute("SELECT job_id, ai_job, kind, topics, record, prior_yes, prior_kind FROM ai_verdicts")
+        for r in conn.execute("SELECT job_id, ai_job, kind, topics, record, prior_yes, prior_kind, pay_fix FROM ai_verdicts")
     }
     topic_keys = list(TOPICS)
     judged = unjudged = 0
@@ -146,6 +146,15 @@ def export(conn: sqlite3.Connection, companies: dict[str, dict], out_dir: Path) 
             topics = []
         low, high = _annual_usd(r)
         pay_text = ""
+        fix = json.loads(verdict["pay_fix"]) if verdict and verdict["pay_fix"] else None
+        if fix:
+            # The posting states several ranges; use the one picked for this role's location.
+            if fix["suspect"] or not fix["pay_max"]:
+                record = record | {"pay_max": 0}
+            else:
+                record = record | {k: fix[k] for k in ("pay_min", "pay_max", "pay_currency", "pay_period")}
+                if low is None or fix["pay_period"] == "year":
+                    low = high = None
         if low is None and record.get("pay_max", 0) > 0 and record.get("pay_currency") == "USD":
             # The board gave no pay; use what the posting text states.
             lo, hi, period = record.get("pay_min") or record["pay_max"], record["pay_max"], record.get("pay_period")

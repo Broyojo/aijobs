@@ -286,6 +286,43 @@ def cmd_classify(args: argparse.Namespace) -> int:
     return 1 if counts["failed"] else 0
 
 
+def cmd_pay(args: argparse.Namespace) -> int:
+    """For postings that state several pay ranges, have the model pick the one for the role's location."""
+    import anthropic
+
+    from . import llm
+
+    conn = db.connect(DB_PATH)
+    rows = [
+        r for r in conn.execute(
+            "SELECT j.id, j.title, j.location, j.description FROM ai_verdicts v JOIN jobs j ON j.id = v.job_id"
+            " WHERE j.closed_at IS NULL AND v.pay_fix IS NULL AND v.record IS NOT NULL AND (v.ai_job = 1 OR v.prior_yes = 1)"
+        )
+        if llm.has_several_pay_ranges(r["description"])
+    ]
+    print(f"{len(rows):,} postings with several pay ranges to check")
+    client = anthropic.Anthropic(max_retries=6)
+
+    def work(r):
+        try:
+            return r["id"], llm.pay_for_location(client, r["title"], r["location"] or "", r["description"])
+        except (anthropic.APIError, json.JSONDecodeError, StopIteration) as exc:
+            return r["id"], exc
+
+    failed = 0
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for n, (job_id, result) in enumerate(pool.map(work, rows), start=1):
+            if isinstance(result, Exception):
+                failed += 1
+                continue
+            conn.execute("UPDATE ai_verdicts SET pay_fix = ? WHERE job_id = ?", (json.dumps(result), job_id))
+            if n % 200 == 0:
+                conn.commit()
+    conn.commit()
+    print(f"Done, {failed} failed.")
+    return 1 if failed else 0
+
+
 def cmd_site(args: argparse.Namespace) -> int:
     conn = db.connect(DB_PATH)
     summary = site.export(conn, tomllib.loads(COMPANIES.read_text()), ROOT / "docs")
@@ -325,6 +362,10 @@ def main() -> None:
     p.add_argument("--batch", action="store_true", help="submit through the batch service (half price, results later)")
     p.add_argument("--collect", action="store_true", help="store the results of submitted batches")
     p.set_defaults(func=cmd_classify)
+
+    p = sub.add_parser("pay", help="pick the right pay range for postings that state several")
+    p.add_argument("--workers", type=int, default=10)
+    p.set_defaults(func=cmd_pay)
 
     p = sub.add_parser("site", help="export the AI roles to the static site in docs/")
     p.set_defaults(func=cmd_site)

@@ -112,7 +112,7 @@ def connect(path: Path) -> sqlite3.Connection:
     conn.executescript(SCHEMA)
     # Columns added after the table first existed.
     have = {r["name"] for r in conn.execute("PRAGMA table_info(ai_verdicts)")}
-    for column, definition in (("record", "TEXT"), ("prior_yes", "INTEGER NOT NULL DEFAULT 0"), ("prior_kind", "TEXT")):
+    for column, definition in (("record", "TEXT"), ("prior_yes", "INTEGER NOT NULL DEFAULT 0"), ("prior_kind", "TEXT"), ("pay_fix", "TEXT")):
         if column not in have:
             conn.execute(f"ALTER TABLE ai_verdicts ADD COLUMN {column} {definition}")
     return conn
@@ -128,7 +128,7 @@ def store_verdict(
         prior_yes = int(bool(old["ai_job"] or old["prior_yes"]))
         prior_kind = old["kind"] if old["ai_job"] else old["prior_kind"]
     record = {k: v for k, v in verdict.items() if not k.endswith("_tokens")}
-    conn.execute(
+    conn.execute(  # pay_fix is cleared: it is recomputed by `aijobs pay` for the new reading
         "INSERT OR REPLACE INTO ai_verdicts (job_id, content_hash, prompt_version, ai_job, kind, topics, model, at, record, prior_yes, prior_kind)"
         " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (job_id, content_hash, prompt_version, int(verdict["ai_job"]), verdict["kind"], json.dumps(verdict["topics"]),

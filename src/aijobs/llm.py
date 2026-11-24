@@ -168,3 +168,47 @@ def parse(message: anthropic.types.Message) -> dict:
 def classify(client: anthropic.Anthropic, company: str, group: str, title: str, description: str) -> dict:
     """Classify one posting now."""
     return parse(client.messages.create(**request_params(company, group, title, description)))
+
+
+# ---- Pay for postings that state more than one range ----
+
+_PAY_RANGE = re.compile(r"\$\s?\d[\d,]{2,}(?:\.\d+)?[kK]?\s*(?:-|–|—|to|and)\s*\$?\s?\d[\d,]{2,}")
+
+PAY_SYSTEM = """A job posting states more than one pay range, usually for different locations or levels. Pick the one range that applies to this role in the location given.
+
+- When the posting gives a general range and a separate range for named cities or regions, use the named one if the role's location is in it, otherwise the general one.
+- When the role lists several locations, prefer the range for the first United States location.
+- When ranges differ by level and the title names the level, use that level's range.
+- Report base pay only, as numbers without symbols, with the three-letter currency code and whether the figures are per year, month, week or hour.
+- Set suspect to true only when the range you are returning itself looks like a typo (for example a top end ten times larger than the other ranges in the posting). A typo in a range you did not pick does not count.
+- If you cannot tell which range applies, return zeros and "not_stated"."""
+
+PAY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "pay_min": {"type": "number"},
+        "pay_max": {"type": "number"},
+        "pay_currency": {"type": "string"},
+        "pay_period": {"type": "string", "enum": PAY_PERIODS},
+        "suspect": {"type": "boolean"},
+    },
+    "required": ["pay_min", "pay_max", "pay_currency", "pay_period", "suspect"],
+    "additionalProperties": False,
+}
+
+
+def has_several_pay_ranges(description: str) -> bool:
+    return len({re.sub(r"\s", "", m) for m in _PAY_RANGE.findall(description)}) >= 2
+
+
+def pay_for_location(client: anthropic.Anthropic, title: str, location: str, description: str) -> dict:
+    """Which of a posting's several pay ranges applies to this role and location."""
+    response = client.messages.create(
+        model=MODEL,
+        max_tokens=200,
+        thinking={"type": "disabled"},
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": PAY_SCHEMA}},
+        system=PAY_SYSTEM,
+        messages=[{"role": "user", "content": f"Title: {title}\nLocation: {location}\n\nPosting:\n{role_text(description)}"}],
+    )
+    return json.loads(next(b.text for b in response.content if b.type == "text"))
