@@ -74,7 +74,10 @@ CREATE TABLE IF NOT EXISTS ai_verdicts (
     kind TEXT NOT NULL,                 -- research | ml_engineering | ml_infrastructure | applied_ai | data_science | not_ai
     topics TEXT NOT NULL,               -- JSON array
     model TEXT NOT NULL,
-    at TEXT NOT NULL
+    at TEXT NOT NULL,
+    record TEXT,                        -- the model's full structured record (JSON), when it produced one
+    prior_yes INTEGER NOT NULL DEFAULT 0,  -- 1 when an earlier reading judged it an AI job
+    prior_kind TEXT                     -- the AI kind that earlier reading gave it
 );
 
 CREATE TABLE IF NOT EXISTS ai_batches (
@@ -107,7 +110,30 @@ def connect(path: Path) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript(SCHEMA)
+    # Columns added after the table first existed.
+    have = {r["name"] for r in conn.execute("PRAGMA table_info(ai_verdicts)")}
+    for column, definition in (("record", "TEXT"), ("prior_yes", "INTEGER NOT NULL DEFAULT 0"), ("prior_kind", "TEXT")):
+        if column not in have:
+            conn.execute(f"ALTER TABLE ai_verdicts ADD COLUMN {column} {definition}")
     return conn
+
+
+def store_verdict(
+    conn: sqlite3.Connection, job_id: int, content_hash: str, prompt_version: str, model: str, verdict: dict, at: str
+) -> None:
+    """Store a model reading. A yes from any earlier reading of the same job is remembered."""
+    old = conn.execute("SELECT ai_job, kind, prior_yes, prior_kind FROM ai_verdicts WHERE job_id = ?", (job_id,)).fetchone()
+    prior_yes, prior_kind = 0, None
+    if old:
+        prior_yes = int(bool(old["ai_job"] or old["prior_yes"]))
+        prior_kind = old["kind"] if old["ai_job"] else old["prior_kind"]
+    record = {k: v for k, v in verdict.items() if not k.endswith("_tokens")}
+    conn.execute(
+        "INSERT OR REPLACE INTO ai_verdicts (job_id, content_hash, prompt_version, ai_job, kind, topics, model, at, record, prior_yes, prior_kind)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (job_id, content_hash, prompt_version, int(verdict["ai_job"]), verdict["kind"], json.dumps(verdict["topics"]),
+         model, at, json.dumps(record), prior_yes, prior_kind),
+    )
 
 
 def _content_hash(job: Job) -> str:

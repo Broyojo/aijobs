@@ -1,7 +1,8 @@
-"""Model-based job classification: is this an AI job, what kind, and which topics.
+"""Model-based reading of job postings.
 
-Used for the roles the keyword rules in classify.py cannot settle. Each call sends one
-posting to a small Claude model and gets back a structured verdict.
+Each call sends one posting to a small Claude model and gets back the same structured record:
+whether it is an AI job, what kind, and uniform fields such as seniority, degree, internship
+term, eligibility and pay that the job boards do not provide consistently.
 """
 
 from __future__ import annotations
@@ -15,12 +16,32 @@ import anthropic
 MODEL = "claude-haiku-5-5"
 DESCRIPTION_CHARS = 20_000  # the model reads the whole posting; this only trims a few extremely long ones
 
-KINDS = ["research", "ml_engineering", "ml_infrastructure", "applied_ai", "data_science", "not_ai"]
-TOPICS = [
-    "llms", "agents", "reinforcement_learning", "training", "inference", "evals", "safety_alignment",
-    "interpretability", "robotics", "computer_vision", "speech_audio", "recommendation_search",
-    "ai_for_science", "ml_infrastructure", "ai_hardware", "data", "quant_finance", "generative_media",
+AI_KINDS = ["research", "ml_engineering", "ml_infrastructure", "applied_ai", "data_science"]
+OTHER_KINDS = [
+    "software_engineering", "ai_hardware", "hardware_engineering", "customer_engineering",
+    "program_product_management", "analytics", "operations", "business", "other_science", "other",
 ]
+KINDS = AI_KINDS + OTHER_KINDS
+SENIORITY = ["intern", "new_grad", "mid", "senior", "staff_principal", "manager", "executive", "not_stated"]
+EMPLOYMENT = ["full_time", "internship", "fellowship_residency", "contract", "part_time", "not_stated"]
+DEGREES = ["not_stated", "bachelors", "masters", "phd"]
+SEASONS = ["spring", "summer", "fall", "winter", "not_stated"]
+SPONSORSHIP = ["offered", "not_offered", "not_stated"]
+ARRANGEMENTS = ["onsite", "hybrid", "remote", "not_stated"]
+PAY_PERIODS = ["year", "month", "week", "hour", "not_stated"]
+TOPICS = [
+    "llms", "agents", "coding_agents", "computer_use", "reinforcement_learning", "training", "inference_performance",
+    "evals_benchmarks", "datasets", "ml_platform", "safety_alignment", "interpretability", "ai_security",
+    "multimodal", "computer_vision", "speech_audio", "generative_media", "world_models_simulation",
+    "robotics", "autonomous_driving", "recommendation_search", "ai_for_science", "formal_methods",
+    "ai_hardware", "quantitative_finance", "causal_inference_experimentation",
+]
+MAX_TOPICS = 2
+# Too generic to help a search; dropped from the keywords the model returns.
+GENERIC_KEYWORDS = {
+    "machine learning", "deep learning", "artificial intelligence", "ai", "ml", "llm", "llms", "genai",
+    "generative ai", "large language models", "ai/ml", "software engineering", "data science",
+}
 
 SYSTEM = """You decide whether a job posting is an AI job, for a site that lists only AI jobs.
 
@@ -55,9 +76,22 @@ Missing a real AI job is worse than including a borderline one. When a posting d
 
 Small research labs: when the company type is "Neolabs", a technical role such as Member of Technical Staff, research engineer or software engineer counts as an AI job even if the posting is short or general, unless it clearly describes non-ML work such as IT, facilities, billing or sales engineering. Non-technical roles there are still false.
 
-Also give the kind of role (use "not_ai" when ai_job is false): "research" for research scientists, researchers and applied scientists; "ml_engineering" for engineers who train, evaluate or ship models; "ml_infrastructure" for training and inference platforms and performance; "applied_ai" for engineers building agents and LLM applications; "data_science" for data scientists and quantitative researchers.
+Then describe the role in the fields below. Use only what the posting says; when it does not say, use "not_stated", 0 or an empty string as the field allows. Do not guess.
 
-List only the topics that are central to the role: usually one or two, at most three, and an empty list when none clearly apply. Do not add a topic because a word appears once."""
+- kind: for an AI job, one of "research" (research scientists, researchers and applied scientists), "ml_engineering" (engineers who train, evaluate or ship models, or build the datasets, evaluations and environments for them), "ml_infrastructure" (training and inference platforms and performance), "applied_ai" (engineers building agents and LLM applications), "data_science" (data scientists and quantitative researchers building models). For a role that is not an AI job, the type that says why: "software_engineering" (general software, DevOps, IT, security), "ai_hardware" (chips and accelerators for ML), "hardware_engineering" (other hardware, manufacturing, test, classical robotics), "customer_engineering" (solutions, field, support and forward-deployed engineers), "program_product_management", "analytics", "operations" (data centers, facilities, supply chain, data-collection programs), "business" (sales, marketing, finance, legal, recruiting, communications), "other_science", or "other".
+- topics: only the topics central to the role: usually one, at most two; an empty list when none clearly apply. Do not add a topic because a word appears once. Meanings where the name is not enough: "coding_agents" is AI for software engineering and developer tools; "computer_use" is agents that operate browsers or desktops; "training" is pretraining, fine-tuning and post-training of models; "inference_performance" is serving, optimization, compilers and kernels for ML; "datasets" is building training or evaluation data; "ml_platform" is training and serving infrastructure and MLOps; "ai_security" is attacking or defending models; "ai_for_science" includes biology, chemistry, materials and medicine; "formal_methods" is verification, theorem proving and automated reasoning; "ai_hardware" is chips, accelerators and hardware-software co-design for ML; "quantitative_finance" is trading, alpha research, pricing and risk modeling at financial firms; "causal_inference_experimentation" is causal inference, A/B testing and experiment design.
+- other_topic: one short topic in lower case, only when the role's main subject is missing from the topics list; otherwise an empty string.
+- keywords: up to eight specific technologies, methods, benchmarks or domains the posting names as part of the work or requirements, such as "PyTorch", "JAX", "Kubernetes", "Lean", "diffusion", "RAG", "SWE-bench", "CUDA". Use the posting's own terms; no generic words like "machine learning" or "communication".
+- seniority: the level the role is hired at. "intern" for internships and co-ops; "new_grad" for roles aimed at new or recent graduates; "staff_principal" for staff, principal and distinguished levels; "manager" for people managers; "executive" for directors and above.
+- employment_type: "internship" includes co-ops; "fellowship_residency" for fixed-term fellow, resident and visiting-researcher programs.
+- degree_required: the minimum degree the posting requires, including "currently pursuing a PhD" for internships. degree_preferred: the degree it says is preferred or a plus.
+- years_experience_min: the smallest number of years of experience the posting requires; 0 when it gives none.
+- term_season and term_year: for internships and fixed-term programs, when the role takes place (for example summer 2027); "not_stated" and 0 otherwise.
+- eligibility: one short sentence with any limits on who can apply that a candidate must know before applying, such as a graduation-date window, enrolment requirement, location or citizenship requirement, or clearance; an empty string when there are none.
+- visa_sponsorship: whether the posting says the employer will sponsor a work visa.
+- work_arrangement: "hybrid" when it requires some days in an office.
+- pay_min, pay_max, pay_currency, pay_period: the pay range the posting states for the role, as numbers without symbols (0 when not stated), the three-letter currency code (empty when not stated) and whether the figures are per year, month, week or hour. When several ranges are given for different locations, use the first United States range if there is one.
+- summary: one plain sentence, at most 25 words, saying what the person in this role actually does."""
 
 SCHEMA = {
     "type": "object",
@@ -65,8 +99,29 @@ SCHEMA = {
         "ai_job": {"type": "boolean"},
         "kind": {"type": "string", "enum": KINDS},
         "topics": {"type": "array", "items": {"type": "string", "enum": TOPICS}},
+        "other_topic": {"type": "string"},
+        "keywords": {"type": "array", "items": {"type": "string"}},
+        "seniority": {"type": "string", "enum": SENIORITY},
+        "employment_type": {"type": "string", "enum": EMPLOYMENT},
+        "degree_required": {"type": "string", "enum": DEGREES},
+        "degree_preferred": {"type": "string", "enum": DEGREES},
+        "years_experience_min": {"type": "integer"},
+        "term_season": {"type": "string", "enum": SEASONS},
+        "term_year": {"type": "integer"},
+        "eligibility": {"type": "string"},
+        "visa_sponsorship": {"type": "string", "enum": SPONSORSHIP},
+        "work_arrangement": {"type": "string", "enum": ARRANGEMENTS},
+        "pay_min": {"type": "number"},
+        "pay_max": {"type": "number"},
+        "pay_currency": {"type": "string"},
+        "pay_period": {"type": "string", "enum": PAY_PERIODS},
+        "summary": {"type": "string"},
     },
-    "required": ["ai_job", "kind", "topics"],
+    "required": [
+        "ai_job", "kind", "topics", "other_topic", "keywords", "seniority", "employment_type", "degree_required", "degree_preferred",
+        "years_experience_min", "term_season", "term_year", "eligibility", "visa_sponsorship", "work_arrangement",
+        "pay_min", "pay_max", "pay_currency", "pay_period", "summary",
+    ],
     "additionalProperties": False,
 }
 
@@ -84,7 +139,7 @@ def request_params(company: str, group: str, title: str, description: str) -> di
     """The Messages API request for one posting (used directly and in batches)."""
     return {
         "model": MODEL,
-        "max_tokens": 300,
+        "max_tokens": 900,
         "thinking": {"type": "disabled"},
         "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
         # The instructions are identical on every call, so they are cached and billed at a tenth of the input rate.
@@ -94,10 +149,15 @@ def request_params(company: str, group: str, title: str, description: str) -> di
 
 
 def parse(message: anthropic.types.Message) -> dict:
-    """Turn a response into {"ai_job", "kind", "topics"} plus token counts."""
+    """Turn a response into the structured record (see SCHEMA) plus token counts."""
     if message.stop_reason != "end_turn":
         raise ValueError(f"classification stopped early: {message.stop_reason}")
     verdict = json.loads(next(b.text for b in message.content if b.type == "text"))
+    verdict["topics"] = verdict.get("topics", [])[:MAX_TOPICS]
+    # Results from batches submitted before keywords existed have none.
+    verdict["keywords"] = [
+        k.strip() for k in verdict.get("keywords", []) if k.strip() and k.strip().lower() not in GENERIC_KEYWORDS
+    ][:8]
     usage = message.usage
     verdict["input_tokens"] = usage.input_tokens
     verdict["cached_tokens"] = (usage.cache_read_input_tokens or 0) + (usage.cache_creation_input_tokens or 0)

@@ -201,10 +201,7 @@ def _collect_batches(conn, client, llm) -> int:
             except (ValueError, json.JSONDecodeError, StopIteration):
                 failed += 1
                 continue
-            conn.execute(
-                "INSERT OR REPLACE INTO ai_verdicts (job_id, content_hash, prompt_version, ai_job, kind, topics, model, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (job_id, hashes[job_id], b["prompt_version"], int(verdict["ai_job"]), verdict["kind"], json.dumps(verdict["topics"]), llm.MODEL, _now()),
-            )
+            db.store_verdict(conn, job_id, hashes[job_id], b["prompt_version"], llm.MODEL, verdict, _now())
             stored += 1
             tokens_in += verdict["input_tokens"]
             cached += verdict["cached_tokens"]
@@ -232,20 +229,18 @@ def cmd_classify(args: argparse.Namespace) -> int:
         r["job_id"]: r["content_hash"]
         for r in conn.execute("SELECT job_id, content_hash FROM ai_verdicts WHERE prompt_version = ?", (llm.PROMPT_VERSION,))
     }
-    # A role the model has already accepted stays accepted when the instructions change; only
-    # rejected and unread roles are sent again, so a change can add AI jobs but never lose one.
-    accepted = {r["job_id"]: r["content_hash"] for r in conn.execute("SELECT job_id, content_hash FROM ai_verdicts WHERE ai_job = 1")}
+    # Every candidate is re-read when the instructions change. An earlier yes is not lost:
+    # store_verdict remembers it, and the site export decides how to use it.
     pending = []
     for r in conn.execute("SELECT id, company, company_name, title, description, content_hash FROM jobs WHERE closed_at IS NULL"):
-        settled = done.get(r["id"]) == r["content_hash"] or accepted.get(r["id"]) == r["content_hash"]
-        if settled or r["company"] not in companies:
+        if done.get(r["id"]) == r["content_hash"] or r["company"] not in companies:
             continue
         group = companies[r["company"]].get("group", "")
         if is_candidate(r["title"], r["description"], group):
             pending.append((r["id"], r["company_name"], group, r["title"], r["description"], r["content_hash"]))
     if args.limit:
         pending = pending[: args.limit]
-    print(f"{len(pending):,} roles to classify with {llm.MODEL} ({len(done):,} already read with the current instructions, {len(accepted):,} accepted so far)")
+    print(f"{len(pending):,} roles to classify with {llm.MODEL} ({len(done):,} already read with the current instructions)")
     if not pending:
         return 0
     if args.batch:
@@ -268,10 +263,7 @@ def cmd_classify(args: argparse.Namespace) -> int:
             if counts["failed"] <= 5:
                 print(f"  failed: {item[3][:60]!r}: {exc!r}"[:200])
             return
-        conn.execute(
-            "INSERT OR REPLACE INTO ai_verdicts (job_id, content_hash, prompt_version, ai_job, kind, topics, model, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (item[0], item[5], llm.PROMPT_VERSION, int(verdict["ai_job"]), verdict["kind"], json.dumps(verdict["topics"]), llm.MODEL, _now()),
-        )
+        db.store_verdict(conn, item[0], item[5], llm.PROMPT_VERSION, llm.MODEL, verdict, _now())
         counts["ai" if verdict["ai_job"] else "not"] += 1
         counts["in"] += verdict["input_tokens"]
         counts["cached"] += verdict["cached_tokens"]
