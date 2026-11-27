@@ -144,6 +144,7 @@ apollo = { name = "Apollo Research", source = "lever", board = "apolloresearch",
 mechanize = { name = "Mechanize", source = "ashby", board = "mechanize", group = "RL environments & data" }
 hud = { name = "HUD", source = "ashby", board = "hud", group = "RL environments & data" }
 halluminate = { name = "Halluminate", source = "ashby", board = "halluminate", group = "RL environments & data" }
+plato = { name = "Plato", source = "ashby", board = "plato.so", group = "RL environments & data" }
 bespokelabs = { name = "Bespoke Labs", source = "ashby", board = "bespokelabs", group = "RL environments & data" }
 chakralabs = { name = "Chakra Labs", source = "ashby", board = "chakra-labs", group = "RL environments & data" }
 mercor = { name = "Mercor", source = "ashby", board = "mercor", group = "RL environments & data" }
