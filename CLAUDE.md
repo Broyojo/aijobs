@@ -19,6 +19,8 @@ roles that match `profile.md`.
 
 `docs/` is served by GitHub Pages at https://broyojo.com/aijobs/ (source: main branch, /docs).
 It is one static page, `docs/index.html`, that searches `docs/data/jobs.json` in the browser.
+The breakdown's world map draws `docs/data/land.json` (a fixed land outline) and places roles using the
+city patterns and coordinates in the page's `METROS` list; a city not in that list is not on the map.
 To update it: `uv run aijobs fetch`, `aijobs classify --batch` then `--collect`,
 `uv run aijobs site`, commit `docs/`, push. Everything in
 `docs/` is public; the database, `profile.md` and the rest of the repo are not.

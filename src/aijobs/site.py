@@ -170,7 +170,7 @@ def export(conn: sqlite3.Connection, companies: dict[str, dict], out_dir: Path) 
         jobs.append([
             index[r["company"]],
             _clean(r["title"], 140),
-            _clean(r["location"], 90),
+            _clean(r["location"], 200),
             TYPES.get(r["employment_type"]) or RECORD_TYPES.get(record.get("employment_type"), ""),
             FAMILIES.index(family),
             (r["posted_at"] or r["first_seen"])[:10],

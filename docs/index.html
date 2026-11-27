@@ -88,6 +88,14 @@ button.bar-lab:hover { color: var(--accent); text-decoration: underline; }
 .tip-title { font-weight: 600; }
 .tip-line { display: flex; justify-content: space-between; gap: 1rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 svg.line { display: block; width: 100%; overflow: visible; }
+svg.map { display: block; width: 100%; height: auto; }
+.map-land { fill: var(--grid); stroke: var(--divider); stroke-width: 0.6; stroke-linejoin: round; }
+.map-dot { fill: var(--series-a); fill-opacity: 0.62; stroke: var(--bg); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.map-hit { fill: transparent; cursor: pointer; }
+.map-hit:hover + .map-dot { fill-opacity: 0.95; }
+.map-key { align-items: center; margin-top: 0.5rem; }
+.map-key svg { display: block; }
+.map-key circle { fill: var(--series-a); fill-opacity: 0.62; }
 svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; }
 .about { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--divider); color: var(--text-muted); font-size: 0.9rem; max-width: 68ch; }
 .about h2 { color: var(--text); font-size: 1.05rem; font-weight: 500; margin-bottom: 0.4rem; }
@@ -168,7 +176,10 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     </div>
     <div class="chart-sec">
       <h2>Where the roles are</h2>
-      <p class="note">Top 15 metro areas. A role open in several cities counts once in each.</p>
+      <p class="note" id="map-note">Each circle is a city or metro area, sized by its open AI roles. Select one to search its roles.</p>
+      <div class="chart" id="c-map"></div>
+      <div class="legend map-key" id="map-key"></div>
+      <p class="note">The 15 largest. A role open in several cities counts once in each.</p>
       <div class="legend"><span class="key"><i class="sw sw-a"></i>Research</span><span class="key"><i class="sw sw-b"></i>Engineering and data science</span></div>
       <div class="chart" id="c-metros"></div>
     </div>
@@ -207,16 +218,27 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
   const dayFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   const shortDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const PAGE = 100;
+  // [name, pattern matched against the location text, latitude, longitude]; coordinates place the metro on the map.
   const METROS = [
-    ['San Francisco Bay Area', /san francisco|palo alto|mountain view|menlo park|sunnyvale|santa clara|san jose|cupertino|redwood city|san mateo|burlingame|south san francisco|foster city|bay area|san carlos|fremont|berkeley|oakland|san bruno|los altos/i],
-    ['Seattle area', /seattle|redmond|bellevue|kirkland/i], ['New York', /new york|\bnyc\b|brooklyn/i], ['London', /london/i],
-    ['Boston area', /boston|cambridge, ?ma|massachusetts, cambridge|cambridge, massachusetts|somerville|westborough|westford/i],
-    ['Los Angeles area', /los angeles|culver city|santa monica|hawthorne|irvine|pasadena|el segundo|costa mesa/i], ['Austin', /austin/i],
-    ['Zurich', /zurich|zürich/i], ['Paris', /paris/i], ['Toronto', /toronto|waterloo/i], ['Bengaluru', /bengaluru|bangalore/i], ['Tokyo', /tokyo/i],
-    ['Singapore', /singapore/i], ['Tel Aviv', /tel aviv|herzliya|haifa/i], ['Dublin', /dublin/i], ['Munich', /munich|münchen/i], ['Hyderabad', /hyderabad/i],
-    ['Washington DC area', /washington,? d\.?c|arlington|reston/i], ['Vancouver', /vancouver/i], ['Shanghai', /shanghai/i], ['Beijing', /beijing/i],
-    ['Pittsburgh', /pittsburgh/i], ['San Diego', /san diego/i], ['Montreal', /montr[eé]al/i], ['Berlin', /berlin/i], ['Chicago', /chicago/i],
-    ['Atlanta', /atlanta/i], ['Hong Kong', /hong kong/i], ['Amsterdam', /amsterdam/i], ['Remote', /remote/i],
+    ['San Francisco Bay Area', /san francisco|palo alto|mountain view|menlo park|sunnyvale|santa clara|san jose|cupertino|redwood city|san mateo|burlingame|south san francisco|foster city|bay area|san carlos|fremont|berkeley|oakland|san bruno|los altos|emeryville|brisbane, ca|milpitas|pleasanton/i, 37.6, -122.2],
+    ['Seattle area', /seattle|redmond|bellevue|kirkland/i, 47.6, -122.3], ['New York', /new york|\bnyc\b|brooklyn|jersey city|hoboken|greenwich, ct/i, 40.7, -74.0], ['London', /london/i, 51.5, -0.1],
+    ['Boston area', /boston|cambridge, ?ma|massachusetts, cambridge|cambridge, massachusetts|somerville|westborough|westford|waltham|watertown, ma|north reading|wilmington, ma|burlington, ma/i, 42.36, -71.06],
+    ['Los Angeles area', /los angeles|culver city|santa monica|hawthorne|irvine|pasadena|el segundo|costa mesa/i, 34.05, -118.24], ['Austin', /austin|bastrop|taylor, tx/i, 30.27, -97.74],
+    ['Zurich', /zurich|zürich/i, 47.38, 8.54], ['Paris', /paris|courbevoie/i, 48.86, 2.35], ['Toronto', /toronto|waterloo/i, 43.65, -79.38], ['Bengaluru', /bengaluru|bangalore/i, 12.97, 77.59], ['Tokyo', /tokyo|minato/i, 35.68, 139.69],
+    ['Singapore', /singapore|\bsgp\b/i, 1.35, 103.82], ['Israel', /israel|tel aviv|herzliya|haifa|yokneam|raanana/i, 32.08, 34.78], ['Dublin', /dublin|leixlip/i, 53.35, -6.26], ['Munich', /munich|münchen/i, 48.14, 11.58], ['Hyderabad', /hyderabad/i, 17.39, 78.49],
+    ['Washington DC area', /washington,? d\.?c|district of columbia|arlington|reston|herndon|mclean|tysons|chantilly|jessup|bethesda/i, 38.9, -77.04], ['Vancouver', /vancouver/i, 49.28, -123.12], ['Shanghai', /shanghai/i, 31.23, 121.47], ['Beijing', /beijing/i, 39.9, 116.4],
+    ['Pittsburgh', /pittsburgh/i, 40.44, -79.99], ['San Diego', /san diego/i, 32.72, -117.16], ['Montreal', /montr[eé]al/i, 45.5, -73.57], ['Berlin', /berlin/i, 52.52, 13.4], ['Chicago', /chicago/i, 41.88, -87.63],
+    ['Atlanta', /atlanta/i, 33.75, -84.39], ['Hong Kong', /hong kong/i, 22.32, 114.17], ['Amsterdam', /amsterdam/i, 52.37, 4.9],
+    ['Ann Arbor', /ann arbor/i, 42.28, -83.74], ['Barcelona', /barcelona/i, 41.39, 2.17], ['Belgrade', /belgrade/i, 44.79, 20.45], ['Bristol', /bristol/i, 51.45, -2.59], ['Bucharest', /bucharest/i, 44.43, 26.1],
+    ['Calgary', /calgary/i, 51.05, -114.07], ['Cambridge, UK', /cambridge, (uk|england|united kingdom)|cambridgeshire/i, 52.2, 0.12], ['Chennai', /chennai/i, 13.08, 80.27], ['Cork', /\bcork\b/i, 51.9, -8.47],
+    ['Dallas area', /dallas|plano|fort worth|richardson, t/i, 32.78, -96.8], ['Delhi area', /delhi|gurugram|gurgaon|noida/i, 28.6, 77.2], ['Denver area', /denver|boulder|broomfield/i, 39.74, -104.99], ['Dubai', /dubai/i, 25.2, 55.27],
+    ['Edinburgh', /edinburgh/i, 55.95, -3.19], ['Freiburg', /freiburg/i, 47.99, 7.85], ['Gdańsk', /gda[nń]sk/i, 54.35, 18.65], ['Heidelberg', /heidelberg/i, 49.4, 8.69], ['Houston', /houston/i, 29.76, -95.37],
+    ['Las Vegas', /las vegas/i, 36.17, -115.14], ['Lausanne', /lausanne/i, 46.52, 6.63], ['Linz', /\blinz\b/i, 48.31, 14.29], ['Luxembourg', /luxembourg/i, 49.61, 6.13], ['Madrid', /madrid/i, 40.42, -3.7],
+    ['Melbourne', /melbourne/i, -37.81, 144.96], ['Mexico City', /mexico city/i, 19.43, -99.13], ['Milan', /\bmilan\b|milano/i, 45.46, 9.19], ['Mumbai', /mumbai/i, 19.08, 72.88], ['Ottawa', /ottawa/i, 45.42, -75.7],
+    ['Phoenix area', /phoenix|tempe|chandler, a|scottsdale/i, 33.45, -112.07], ['Portland area', /portland|hillsboro|beaverton/i, 45.52, -122.68], ['Pune', /\bpune\b/i, 18.52, 73.86],
+    ['Raleigh-Durham', /raleigh|durham, n|nc, durham|north carolina, durham|morrisville/i, 35.9, -78.9], ['São Paulo', /s[aã]o paulo/i, -23.55, -46.63], ['Seoul', /seoul|pangyo|seongnam/i, 37.57, 126.98],
+    ['Shenzhen', /shenzhen/i, 22.54, 114.06], ['Stockholm', /stockholm/i, 59.33, 18.07], ['Stuttgart', /stuttgart|leonberg/i, 48.78, 9.18], ['Sydney', /sydney/i, -33.87, 151.21], ['Taipei', /taipei|hsinchu/i, 25.03, 121.57],
+    ['Warsaw', /warsaw|warszawa/i, 52.23, 21.01], ['Yerevan', /yerevan/i, 40.18, 44.51], ['Remote', /remote/i],
   ];
 
   let jobs = [], companies = [], families = [], topics = [], updated = '', shown = PAGE, found = [];
@@ -327,7 +349,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
   window.addEventListener('hashchange', showView);
   window.addEventListener('popstate', showView);
   let resizeTimer = null;
-  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (breakdownDrawn && !$('view-breakdown').hidden) drawWeekly(); }, 150); });
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (breakdownDrawn && !$('view-breakdown').hidden) { drawWeekly(); drawMap(); } }, 150); });
 
   // ---------- charts ----------
   function tipFor(el) {
@@ -398,6 +420,49 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
   function pickCompany(name) {
     $('search-form').reset(); inputs.company.append(new Option(name, name)); inputs.company.value = name; go('search'); runSearch(); window.scrollTo(0, 0);
   }
+  function pickMetro(name) { $('search-form').reset(); inputs.metro.value = name; go('search'); runSearch(); window.scrollTo(0, 0); }
+  let metroTally = [], unplaced = 0, land = null, landAsked = false;
+  // Proportional-symbol map: one circle per metro, area proportional to its open roles.
+  function drawMap() {
+    const el = $('c-map');
+    if (!landAsked) {
+      landAsked = true;
+      fetch('data/land.json').then((r) => (r.ok ? r.json() : null)).then((d) => { land = d; drawMap(); }).catch(() => {});
+    }
+    const W = land ? land.w : 1000, H = land ? land.h : 372, top = land ? land.top : 78, bottom = land ? land.bottom : -56;
+    const NS = 'http://www.w3.org/2000/svg';
+    const make = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+    const svg = make('svg', { class: 'map', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'World map of open AI roles by metro area. The same figures are in the list below.' });
+    if (land) svg.append(make('path', { class: 'map-land', d: land.d }));
+    const coords = new Map(METROS.filter((m) => m[2] != null).map(([name, , lat, lon]) => [name, [lat, lon]]));
+    const places = metroTally.filter((t) => coords.has(t.key));
+    const max = Math.max(1, ...places.map((t) => t.a + t.b));
+    const width = el.clientWidth || 800, unit = W / width;            // viewBox units per CSS pixel
+    const biggest = width < 520 ? 13 : 22;                              // radius in pixels of the largest circle
+    const radius = (n) => Math.max(2.2, biggest * Math.sqrt(n / max)) * unit;
+    el.replaceChildren(svg);
+    const tip = tipFor(el);
+    for (const t of places) {                                           // largest first, so small circles stay on top
+      const [lat, lon] = coords.get(t.key), n = t.a + t.b;
+      const cx = (lon + 180) / 360 * W, cy = (top - lat) / (top - bottom) * H, r = radius(n);
+      const hit = make('circle', { class: 'map-hit', cx, cy, r: Math.max(r, 9 * unit) });
+      hit.addEventListener('pointermove', (e) => tip.show(e, t.key, [['Open AI roles', num(n)], ['Research', num(t.a)], ['Engineering and data science', num(t.b)]]));
+      hit.addEventListener('pointerleave', () => tip.hide());
+      hit.addEventListener('click', () => pickMetro(t.key));
+      svg.append(hit, make('circle', { class: 'map-dot', cx, cy, r }));
+    }
+    $('map-note').textContent = 'Each circle is a city or metro area, sized by its open AI roles. Select one to search its roles. '
+      + num(unplaced) + ' roles are remote or in places not on the map.';
+    const key = $('map-key'); key.replaceChildren();
+    const lead = document.createElement('span'); lead.textContent = 'Open AI roles:'; key.append(lead);
+    const steps = [...new Set([max, max / 10, max / 100].map((v) => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(v, 1)))); return Math.max(1, Math.round(v / p) * p); }))];
+    for (const v of steps) {
+      const r = Math.max(2.2, biggest * Math.sqrt(v / max)), box = Math.ceil(2 * r + 2);
+      const item = document.createElement('span'); item.className = 'key';
+      const s = make('svg', { width: box, height: box, 'aria-hidden': 'true' }); s.append(make('circle', { cx: box / 2, cy: box / 2, r }));
+      const lab = document.createElement('span'); lab.textContent = num(v); item.append(s, lab); key.append(item);
+    }
+  }
   let weekly = [];
   function drawBreakdown() {
     $('t-roles').textContent = num(jobs.length);
@@ -409,8 +474,11 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     bars($('c-companies'), splitRows(byCompany, pickCompany), maxTotal(byCompany));
     const byGroup = tally((j) => j.group);
     bars($('c-groups'), splitRows(byGroup), maxTotal(byGroup));
-    const byMetro = tally((j) => METROS.filter(([, re]) => re.test(j.location)).map(([name]) => name)).slice(0, 15);
-    bars($('c-metros'), splitRows(byMetro), maxTotal(byMetro));
+    metroTally = tally((j) => METROS.filter(([, re]) => re.test(j.location)).map(([name]) => name));
+    const byMetro = metroTally.slice(0, 15);
+    bars($('c-metros'), splitRows(byMetro, pickMetro), maxTotal(byMetro));
+    unplaced = jobs.filter((j) => !METROS.some(([, re, lat]) => lat != null && re.test(j.location))).length;
+    drawMap();
 
     const pay = new Map();
     for (const j of jobs) if (j.low) { const list = pay.get(j.company) || []; list.push(j); pay.set(j.company, list); }
