@@ -2,3 +2,5 @@
 .venv/
 __pycache__/
 *.pyc
+# Personal: resume-derived background and preferences. Stays on this machine.
+profile.md
