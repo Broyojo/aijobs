@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 # Personal: resume-derived background and preferences. Stays on this machine.
 profile.md
+# Personal: application materials, drafts and tracker.
+/applications/

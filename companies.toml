@@ -10,7 +10,6 @@ anthropic = { name = "Anthropic", source = "greenhouse", board = "anthropic", gr
 openai = { name = "OpenAI", source = "ashby", board = "openai", group = "Frontier labs" }
 deepmind = { name = "Google DeepMind", source = "google", board = "DeepMind", group = "Frontier labs" }
 mistral = { name = "Mistral AI", source = "ashby", board = "mistral.ai", group = "Frontier labs" }
-xai = { name = "xAI", source = "greenhouse", board = "xai", group = "Frontier labs" }
 ssi = { name = "Safe Superintelligence", source = "ashby", board = "ssi", group = "Neolabs" }
 thinkingmachines = { name = "Thinking Machines Lab", source = "ashby", board = "thinkingmachines", group = "Neolabs" }
 reflection = { name = "Reflection AI", source = "ashby", board = "reflectionai", group = "Neolabs" }
@@ -19,7 +18,6 @@ isomorphic = { name = "Isomorphic Labs", source = "greenhouse", board = "isomorp
 periodic = { name = "Periodic Labs", source = "ashby", board = "periodic-labs", group = "Neolabs" }
 
 # Agents, coding, applied
-cursor = { name = "Cursor", source = "ashby", board = "cursor", group = "Applied AI" }
 cognition = { name = "Cognition", source = "ashby", board = "cognition", group = "Applied AI" }
 perplexity = { name = "Perplexity", source = "ashby", board = "perplexity", group = "Applied AI" }
 sierra = { name = "Sierra", source = "ashby", board = "sierra", group = "Applied AI" }
@@ -373,7 +371,6 @@ intercom = { name = "Intercom", source = "greenhouse", board = "intercom", group
 assemblyai = { name = "AssemblyAI", source = "greenhouse", board = "assemblyai", group = "Applied AI" }
 bolt = { name = "Bolt", source = "greenhouse", board = "stackblitz", group = "Applied AI" }
 unstructured = { name = "Unstructured", source = "ashby", board = "unstructured", group = "Applied AI" }
-chroma = { name = "Chroma", source = "ashby", board = "trychroma", group = "Applied AI" }
 lightningai = { name = "Lightning AI", source = "greenhouse", board = "lightningai", group = "Compute & chips" }
 tennr = { name = "Tennr", source = "ashby", board = "tennr", group = "Applied AI" }
 distyl = { name = "Distyl", source = "ashby", board = "distyl", group = "Applied AI" }
