@@ -310,7 +310,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
       const meta = document.createElement('div'); meta.className = 'job-meta';
       const add = (text, cls) => { if (!text) return; const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; meta.append(s); };
       add(j.company, 'co'); add(j.location);
-      if (j.low) add(usd(j.low) + ' – ' + usd(j.high)); else if (j.payText) add(j.payText);
+      if (j.low) add(j.low === j.high ? usd(j.low) : usd(j.low) + ' – ' + usd(j.high)); else if (j.payText) add(j.payText);
       if (j.posted) add(dayFmt.format(new Date(j.posted + 'T00:00:00Z')));
       if (j.type && j.type !== 'Full-time') add(j.type, 'tag');
       if (j.term) add(j.term, 'tag');
@@ -383,7 +383,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
       const track = document.createElement('div'); track.className = 'track';
       if (row.range) {
         const seg = document.createElement('span'); seg.className = 'range';
-        seg.style.left = (100 * row.range.from / total) + '%'; seg.style.width = (100 * (row.range.to - row.range.from) / total) + '%';
+        seg.style.left = (100 * row.range.from / total) + '%'; seg.style.width = (100 * (row.range.to - row.range.from) / total) + '%'; seg.style.minWidth = '6px';
         track.append(seg);
       } else {
         for (const [value, color] of [[row.a, 'var(--series-a)'], [row.b, 'var(--series-b)']]) {
@@ -487,7 +487,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
       .map(([company, list]) => ({ company, n: list.length, low: median(list.map((j) => j.low)), high: median(list.map((j) => j.high)) }))
       .sort((x, y) => y.high - x.high).slice(0, 25);
     bars($('c-pay'), payRows.map((p) => ({
-      label: p.company, range: { from: p.low, to: p.high }, value: usd(p.low) + ' – ' + usd(p.high), onPick: () => pickCompany(p.company),
+      label: p.company, range: { from: p.low, to: p.high }, value: p.low === p.high ? usd(p.low) : usd(p.low) + ' – ' + usd(p.high), onPick: () => pickCompany(p.company),
       tip: [['Median low end', usd(p.low)], ['Median high end', usd(p.high)], ['Roles with a posted range', num(p.n)]],
     })), Math.max(1, ...payRows.map((p) => p.high)));
 
