@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS ai_verdicts (
     record TEXT,                        -- the model's full structured record (JSON), when it produced one
     prior_yes INTEGER NOT NULL DEFAULT 0,  -- 1 when an earlier reading judged it an AI job
     prior_kind TEXT                     -- the AI kind that earlier reading gave it
-);
+);  -- plus pay_fix and text_hash (what the model was shown), added in connect()
 
 CREATE TABLE IF NOT EXISTS ai_batches (
     id TEXT PRIMARY KEY,                -- Anthropic batch id
@@ -115,13 +115,33 @@ def connect(path: Path) -> sqlite3.Connection:
     for column, definition in (("record", "TEXT"), ("prior_yes", "INTEGER NOT NULL DEFAULT 0"), ("prior_kind", "TEXT"), ("pay_fix", "TEXT")):
         if column not in have:
             conn.execute(f"ALTER TABLE ai_verdicts ADD COLUMN {column} {definition}")
+    if "text_hash" not in have:
+        # Readings made before text_hash existed: where the posting is unchanged since it was read,
+        # the text the model saw is the text stored now.
+        conn.execute("ALTER TABLE ai_verdicts ADD COLUMN text_hash TEXT")
+        rows = conn.execute(
+            "SELECT j.id, j.title, j.description FROM jobs j JOIN ai_verdicts v ON v.job_id = j.id WHERE v.content_hash = j.content_hash"
+        ).fetchall()
+        conn.executemany(
+            "UPDATE ai_verdicts SET text_hash = ? WHERE job_id = ?", [(text_hash(r["title"], r["description"]), r["id"]) for r in rows]
+        )
+        conn.commit()
     return conn
 
 
+def text_hash(title: str, description: str) -> str:
+    """Hash of what the model is shown. A reading stays valid until this changes, so an edit to a
+    posting's location, pay fields or team does not cause a re-read."""
+    return hashlib.sha256(json.dumps([title, description]).encode()).hexdigest()
+
+
 def store_verdict(
-    conn: sqlite3.Connection, job_id: int, content_hash: str, prompt_version: str, model: str, verdict: dict, at: str
+    conn: sqlite3.Connection, job_id: int, content_hash: str, prompt_version: str, model: str, verdict: dict, at: str,
+    read_hash: str | None = None,
 ) -> None:
-    """Store a model reading. A yes from any earlier reading of the same job is remembered."""
+    """Store a model reading. A yes from any earlier reading of the same job is remembered.
+
+    `read_hash` is text_hash() of the title and description the model was shown."""
     old = conn.execute("SELECT ai_job, kind, prior_yes, prior_kind FROM ai_verdicts WHERE job_id = ?", (job_id,)).fetchone()
     prior_yes, prior_kind = 0, None
     if old:
@@ -129,10 +149,10 @@ def store_verdict(
         prior_kind = old["kind"] if old["ai_job"] else old["prior_kind"]
     record = {k: v for k, v in verdict.items() if not k.endswith("_tokens")}
     conn.execute(  # pay_fix is cleared: it is recomputed by `aijobs pay` for the new reading
-        "INSERT OR REPLACE INTO ai_verdicts (job_id, content_hash, prompt_version, ai_job, kind, topics, model, at, record, prior_yes, prior_kind)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT OR REPLACE INTO ai_verdicts (job_id, content_hash, prompt_version, ai_job, kind, topics, model, at, record, prior_yes, prior_kind, text_hash)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (job_id, content_hash, prompt_version, int(verdict["ai_job"]), verdict["kind"], json.dumps(verdict["topics"]),
-         model, at, json.dumps(record), prior_yes, prior_kind),
+         model, at, json.dumps(record), prior_yes, prior_kind, read_hash),
     )
 
 

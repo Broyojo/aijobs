@@ -25,15 +25,17 @@ To update it: `uv run aijobs fetch`, `aijobs classify --batch` then `--collect`,
 `uv run aijobs site`, commit `docs/`, push. Everything in
 `docs/` is public; the database, `profile.md` and the rest of the repo are not.
 
-Which roles are listed is decided in two steps. `src/aijobs/classify.py` holds cheap keyword
-rules that pick the candidates worth reading (anything technical with an ML signal).
-`src/aijobs/llm.py` then has Claude Haiku read each candidate once and return a structured
-record: AI job or not, kind, topics, keywords, seniority, degree, internship term, eligibility,
-visa, work arrangement, pay from the text and a one-line summary. Records live in the
-`ai_verdicts` table, keyed to the posting's content hash and the prompt version, so a role is
-only re-read when its posting or the instructions change.
+Which roles are listed is decided by Claude Haiku. `src/aijobs/llm.py` has it read every open
+posting once and return a structured record: AI job or not, kind, topics, keywords, seniority,
+degree, internship term, eligibility, visa, work arrangement, pay from the text and a one-line
+summary. Records live in the `ai_verdicts` table, keyed to a hash of the posting's title and
+description (`text_hash`) and the prompt version, so a role is only re-read when that text or the
+instructions change. Until 2026-12-03 keyword rules in `src/aijobs/classify.py` chose which
+postings were read; a sample showed they dropped real AI roles with unusual titles, and the user
+chose recall over cost, so the gate was removed (reading all ~72k cost about $8; a daily sync is
+about $0.45). `classify.py` is now only the fallback label for a role with no reading yet.
 
-- `uv run aijobs classify --batch` submits unread candidates to the batch API (half price);
+- `uv run aijobs classify --batch` submits unread postings to the batch API (half price);
   `uv run aijobs classify --collect` stores finished results. Without `--batch` it runs now.
 - API calls must bypass the local Claude Code proxy: prefix with `NO_PROXY=api.anthropic.com`.
 - `site.py` lists a role when the model says yes or gives it an AI kind, or when an earlier

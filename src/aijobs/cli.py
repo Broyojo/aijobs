@@ -156,8 +156,8 @@ def _submit_batches(conn, client, llm, pending) -> int:
         chunk = pending[start : start + BATCH_SIZE]
         batch = client.messages.batches.create(
             requests=[
-                # custom_id carries the job and the content it was judged on, so stale results can be skipped.
-                {"custom_id": f"{job_id}-{content_hash[:16]}", "params": llm.request_params(company, group, title, description)}
+                # custom_id carries the job and the text it was judged on, so stale results can be skipped.
+                {"custom_id": f"{job_id}-{db.text_hash(title, description)[:16]}", "params": llm.request_params(company, group, title, description)}
                 for job_id, company, group, title, description, content_hash in chunk
             ]
         )
@@ -177,7 +177,10 @@ def _collect_batches(conn, client, llm) -> int:
     if not batches:
         print("No batches waiting.")
         return 0
-    hashes = {r["id"]: r["content_hash"] for r in conn.execute("SELECT id, content_hash FROM jobs")}
+    hashes = {
+        r["id"]: (r["content_hash"], db.text_hash(r["title"], r["description"]))
+        for r in conn.execute("SELECT id, content_hash, title, description FROM jobs")
+    }
     unfinished = 0
     for b in batches:
         status = client.messages.batches.retrieve(b["id"])
@@ -193,15 +196,15 @@ def _collect_batches(conn, client, llm) -> int:
             if result.result.type != "succeeded":
                 failed += 1
                 continue
-            if not hashes.get(job_id, "").startswith(hash_prefix):
-                stale += 1  # the posting changed after it was submitted
+            if not hashes.get(job_id, ("", ""))[1].startswith(hash_prefix):
+                stale += 1  # the posting's text changed after it was submitted
                 continue
             try:
                 verdict = llm.parse(result.result.message)
             except (ValueError, json.JSONDecodeError, StopIteration):
                 failed += 1
                 continue
-            db.store_verdict(conn, job_id, hashes[job_id], b["prompt_version"], llm.MODEL, verdict, _now())
+            db.store_verdict(conn, job_id, hashes[job_id][0], b["prompt_version"], llm.MODEL, verdict, _now(), hashes[job_id][1])
             stored += 1
             tokens_in += verdict["input_tokens"]
             cached += verdict["cached_tokens"]
@@ -218,7 +221,6 @@ def cmd_classify(args: argparse.Namespace) -> int:
     import anthropic
 
     from . import llm
-    from .classify import is_candidate
 
     companies = tomllib.loads(COMPANIES.read_text())
     conn = db.connect(DB_PATH)
@@ -226,18 +228,19 @@ def cmd_classify(args: argparse.Namespace) -> int:
     if args.collect:
         return _collect_batches(conn, client, llm)
     done = {
-        r["job_id"]: r["content_hash"]
-        for r in conn.execute("SELECT job_id, content_hash FROM ai_verdicts WHERE prompt_version = ?", (llm.PROMPT_VERSION,))
+        r["job_id"]: r["text_hash"]
+        for r in conn.execute("SELECT job_id, text_hash FROM ai_verdicts WHERE prompt_version = ?", (llm.PROMPT_VERSION,))
     }
     # Every candidate is re-read when the instructions change. An earlier yes is not lost:
     # store_verdict remembers it, and the site export decides how to use it.
     pending = []
     for r in conn.execute("SELECT id, company, company_name, title, description, content_hash FROM jobs WHERE closed_at IS NULL"):
-        if done.get(r["id"]) == r["content_hash"] or r["company"] not in companies:
+        # Every open posting is read (decided 2026-12-03: recall matters more than the cost of reading
+        # roles the keyword rules would have skipped). A reading stays valid until the text changes.
+        if r["company"] not in companies or done.get(r["id"]) == db.text_hash(r["title"], r["description"]):
             continue
         group = companies[r["company"]].get("group", "")
-        if is_candidate(r["title"], r["description"], group):
-            pending.append((r["id"], r["company_name"], group, r["title"], r["description"], r["content_hash"]))
+        pending.append((r["id"], r["company_name"], group, r["title"], r["description"], r["content_hash"]))
     if args.limit:
         pending = pending[: args.limit]
     print(f"{len(pending):,} roles to classify with {llm.MODEL} ({len(done):,} already read with the current instructions)")
@@ -263,7 +266,7 @@ def cmd_classify(args: argparse.Namespace) -> int:
             if counts["failed"] <= 5:
                 print(f"  failed: {item[3][:60]!r}: {exc!r}"[:200])
             return
-        db.store_verdict(conn, item[0], item[5], llm.PROMPT_VERSION, llm.MODEL, verdict, _now())
+        db.store_verdict(conn, item[0], item[5], llm.PROMPT_VERSION, llm.MODEL, verdict, _now(), db.text_hash(item[3], item[4]))
         counts["ai" if verdict["ai_job"] else "not"] += 1
         counts["in"] += verdict["input_tokens"]
         counts["cached"] += verdict["cached_tokens"]
