@@ -90,11 +90,14 @@ def _annual_usd(row: sqlite3.Row) -> tuple[int | None, int | None]:
 def _posting_url(row: sqlite3.Row, companies: dict[str, dict]) -> str:
     """Link to the specific posting.
 
-    Some companies point their Greenhouse links at their own careers page, and several of
-    those pages only show the full list of jobs. Greenhouse's own page for the job always
-    shows that job, so use it for those companies.
+    Some companies point their Greenhouse links at their own careers page. When that link has
+    the job id in its path (careers.airbnb.com/positions/123) it is that job's own page, so it
+    is used. When the id is only a query parameter the page is often just the full list of
+    jobs; for those, Greenhouse's embeddable page is used instead, which always shows the
+    job's description followed by the application form.
     """
-    if row["source"] == "greenhouse" and "greenhouse.io" not in row["url"]:
+    own_page = str(row["source_id"]) in row["url"].split("?")[0]
+    if row["source"] == "greenhouse" and "greenhouse.io" not in row["url"] and not own_page:
         board = companies[row["company"]]["board"]
         return f"https://job-boards.greenhouse.io/embed/job_app?for={board}&token={row['source_id']}"
     return row["url"]
