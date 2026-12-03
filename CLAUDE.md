@@ -46,7 +46,7 @@ only re-read when its posting or the instructions change.
 
 - `companies.toml` — the companies to track: `slug = { name, source, board }`.
 - `src/aijobs/sources/` — one adapter per hiring platform (greenhouse, ashby, lever, gem,
-  workable, workday) or custom careers site (google, meta, microsoft, amazon, apple). Each
+  workable, workday) or custom careers site (google, meta, microsoft, amazon, apple, bytedance). Each
   returns the unified `Job` record from `models.py`. A new platform is a new adapter here.
 - `src/aijobs/db.py` — schema and upsert. `jobs` is the unified table (plus `raw`, the
   platform's full JSON); `events` logs new / changed / closed / reopened; `runs` logs each
@@ -67,6 +67,10 @@ only re-read when its posting or the instructions change.
   forces a full re-download.
 - Microsoft's search endpoint is rate limited to roughly 15 requests a minute; the adapter lists
   jobs from the sitemap instead. Do not switch it back to search.
+- ByteDance and TikTok share one adapter (`bytedance`, board `bytedance` or `tiktok`); it reads their international
+  sites only. Chinese companies are tracked only where they post roles outside China (decided 2026-12-03).
+- xAI's own board was deleted on 2026-12-02; its roles are now on the SpaceX board. Cursor's and Chroma's boards
+  were deleted the same day.
 - Not trackable: Netflix (job API rejects outside requests) and Tesla (careers site blocks
   automated requests). No job board found for Skild, Sakana, Decart, Math Inc, Symbolica,
   Deep Cogito, Standard Intelligence, Essential AI. The `essential` (Greenhouse) and `apollo`

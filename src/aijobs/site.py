@@ -107,6 +107,9 @@ def export(conn: sqlite3.Connection, companies: dict[str, dict], out_dir: Path) 
         " url, comp_min, comp_max, comp_currency, comp_interval, last_seen FROM jobs WHERE closed_at IS NULL"
     ).fetchall()
     slugs = sorted({r["company"] for r in rows if r["company"] in companies}, key=lambda s: companies[s]["name"].lower())
+    # A board with no posting dates gives no way to date the roles already on it when
+    # tracking began; only roles that appear on a later fetch can be dated (by first_seen).
+    first_fetch = dict(conn.execute("SELECT company, substr(min(first_seen), 1, 10) FROM jobs GROUP BY company"))
     index = {slug: i for i, slug in enumerate(slugs)}
     scanned_per_company = dict.fromkeys(slugs, 0)
 
@@ -173,7 +176,7 @@ def export(conn: sqlite3.Connection, companies: dict[str, dict], out_dir: Path) 
             _clean(r["location"], 200),
             TYPES.get(r["employment_type"]) or RECORD_TYPES.get(record.get("employment_type"), ""),
             FAMILIES.index(family),
-            (r["posted_at"] or r["first_seen"])[:10],
+            (r["posted_at"] or ("" if r["first_seen"][:10] == first_fetch[r["company"]] else r["first_seen"]))[:10],
             _posting_url(r, companies),
             low,
             high,

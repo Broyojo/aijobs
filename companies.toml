@@ -404,3 +404,9 @@ weride = { name = "WeRide", source = "lever", board = "weride", group = "Robotic
 
 # Institutes and others
 chanzuckerberginitiative = { name = "Chan Zuckerberg Initiative", source = "greenhouse", board = "chanzuckerberginitiative", group = "Neolabs" }
+bytedance = { name = "ByteDance", source = "bytedance", board = "bytedance", group = "Big tech" }
+tiktok = { name = "TikTok", source = "bytedance", board = "tiktok", group = "Big tech" }
+baidu = { name = "Baidu USA", source = "greenhouse", board = "baidu", group = "Big tech" }
+xpeng = { name = "XPeng", source = "greenhouse", board = "xpengmotors", group = "Robotics & autonomy" }
+didi = { name = "DiDi", source = "greenhouse", board = "didi", group = "Robotics & autonomy" }
+nio = { name = "NIO", source = "lever", board = "nio-usa", group = "Robotics & autonomy" }

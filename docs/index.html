@@ -185,7 +185,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     </div>
     <div class="chart-sec">
       <h2>When the open roles were posted</h2>
-      <p class="note">Roles still open today, by the week they were posted, over the last 26 weeks. Roles that have since closed are not counted, so earlier weeks understate how much was posted then.</p>
+      <p class="note">Roles still open today, by the week they were posted, over the last 26 weeks. Roles that have since closed are not counted, so earlier weeks understate how much was posted then. A few boards, ByteDance and TikTok among them, give no posting date; their roles are left out here.</p>
       <div class="legend"><span class="key"><i class="sw sw-a"></i>Research</span><span class="key"><i class="sw sw-b"></i>Engineering and data science</span></div>
       <div class="chart" id="c-weekly"></div>
     </div>
@@ -311,7 +311,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
       const add = (text, cls) => { if (!text) return; const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; meta.append(s); };
       add(j.company, 'co'); add(j.location);
       if (j.low) add(usd(j.low) + ' – ' + usd(j.high)); else if (j.payText) add(j.payText);
-      add(dayFmt.format(new Date(j.posted + 'T00:00:00Z')));
+      if (j.posted) add(dayFmt.format(new Date(j.posted + 'T00:00:00Z')));
       if (j.type && j.type !== 'Full-time') add(j.type, 'tag');
       if (j.term) add(j.term, 'tag');
       for (const t of j.topics) add(topics[t], 'tag');
@@ -504,6 +504,7 @@ svg.line text { fill: var(--text-muted); font-size: 11px; font-family: inherit; 
     for (let i = 26; i >= 1; i--) { const d = new Date(end); d.setUTCDate(d.getUTCDate() - 7 * i); weekly.push({ week: d, key: d.toISOString().slice(0, 10), a: 0, b: 0 }); }
     const byKey = new Map(weekly.map((w) => [w.key, w]));
     for (const j of jobs) {
+      if (!j.posted) continue;
       const d = new Date(j.posted + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
       const w = byKey.get(d.toISOString().slice(0, 10)); if (w) { if (isResearch(j)) w.a++; else w.b++; }
     }
