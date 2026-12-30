@@ -1,7 +1,10 @@
 [project]
 name = "aijobs"
 version = "0.1.0"
-description = "Personal tracker for open roles at AI companies"
+description = "Track every open role at AI companies in one searchable database"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.13.0",

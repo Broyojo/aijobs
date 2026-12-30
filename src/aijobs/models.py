@@ -46,6 +46,12 @@ _TITLE_TYPE_PATTERNS = [
     ("temporary", re.compile(r"\b(temporary|temp|seasonal)\b", re.I)),
 ]
 
+# Chip and tech companies use "Fellow" as a senior engineering rank (AMD "Senior Fellow",
+# "Fellow, GPU Architecture"); those are permanent roles.
+_RANK_FELLOW = re.compile(
+    r"\b(senior|sr\.?|corporate|distinguished|technical|principal|smts|associate)\s+fellow\b|^\s*fellow\b(?!ship)", re.I
+)
+
 _FREE_TEXT_TYPES = [
     ("intern", re.compile(r"intern|co-?op", re.I)),
     ("fellowship", re.compile(r"fellow|residen", re.I)),
@@ -74,6 +80,8 @@ def finalize_employment_type(job: Job) -> None:
     """
     for kind, pattern in _TITLE_TYPE_PATTERNS:
         if pattern.search(job.title):
+            if kind == "fellowship" and _RANK_FELLOW.search(job.title):
+                continue  # "Senior Fellow" and the like is a job title, not a fellowship
             if job.employment_type in (None, "full_time") or kind in ("intern", "fellowship"):
                 if job.employment_type != kind:
                     job.employment_type = kind

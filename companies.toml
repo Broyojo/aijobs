@@ -1,8 +1,9 @@
 # One entry per company: slug = { name, source, board, group }.
 # group is the kind of company, used for filtering and breakdowns.
-# source is the hiring platform adapter (greenhouse | ashby | lever | gem |
-# workable | workday) or a custom careers-site adapter (google | meta | microsoft |
-# amazon | apple | sakana);
+# source is the hiring platform adapter (greenhouse | ashby | lever | gem | workable |
+# workday | rippling | eightfold | jibe | talentbrew | jobsyn | oracle) or a custom
+# careers-site adapter (google | meta | microsoft | amazon | apple | sakana | bytedance |
+# tencent | alibaba | ibm | bloomberg | uber | twosigma | citadel | deshaw);
 # board is the company's identifier on that platform.
 
 # Frontier labs
@@ -410,3 +411,29 @@ baidu = { name = "Baidu USA", source = "greenhouse", board = "baidu", group = "B
 xpeng = { name = "XPeng", source = "greenhouse", board = "xpengmotors", group = "Robotics & autonomy" }
 didi = { name = "DiDi", source = "greenhouse", board = "didi", group = "Robotics & autonomy" }
 nio = { name = "NIO", source = "lever", board = "nio-usa", group = "Robotics & autonomy" }
+
+# Added 2026-12-08: chip design and EDA, plus a few applied-AI labs
+cadence = { name = "Cadence Design Systems", source = "workday", board = "cadence.wd1.myworkdayjobs.com/cadence/External_Careers", group = "Compute & chips" }
+marvell = { name = "Marvell", source = "workday", board = "marvell.wd1.myworkdayjobs.com/marvell/MarvellCareers", group = "Compute & chips" }
+broadcom = { name = "Broadcom", source = "workday", board = "broadcom.wd1.myworkdayjobs.com/broadcom/External_Career", group = "Compute & chips" }
+micron = { name = "Micron", source = "workday", board = "micron.wd1.myworkdayjobs.com/micron/External", group = "Compute & chips" }
+sifive = { name = "SiFive", source = "workday", board = "sifive.wd1.myworkdayjobs.com/sifive/sifivecareers", group = "Compute & chips" }
+mythic = { name = "Mythic", source = "lever", board = "mythic-ai.com", group = "Compute & chips" }
+basis = { name = "Basis", source = "ashby", board = "basis-ai", group = "Applied AI" }
+hebbia = { name = "Hebbia", source = "ashby", board = "hebbia-ai", group = "Applied AI" }
+tencent = { name = "Tencent", source = "tencent", board = "tencent", group = "Big tech" }
+alibaba = { name = "Alibaba", source = "alibaba", board = "alibaba", group = "Big tech" }
+ibm = { name = "IBM", source = "ibm", board = "ibm", group = "Tech companies" }
+bloomberg = { name = "Bloomberg", source = "bloomberg", board = "bloomberg.avature.net/careers", group = "Tech companies" }
+jpmorgan = { name = "JPMorgan Chase", source = "oracle", board = "jpmc.fa.oraclecloud.com/CX_1001", group = "Tech companies" }
+uber = { name = "Uber", source = "uber", board = "uber", group = "Tech companies" }
+twosigma = { name = "Two Sigma", source = "twosigma", board = "careers.twosigma.com/careers/OpenRoles", group = "Quant & trading" }
+citadel = { name = "Citadel", source = "citadel", board = "citadel.com", group = "Quant & trading" }
+citadelsecurities = { name = "Citadel Securities", source = "citadel", board = "citadelsecurities.com", group = "Quant & trading" }
+deshaw = { name = "D. E. Shaw", source = "deshaw", board = "deshaw.com", group = "Quant & trading" }
+qualcomm = { name = "Qualcomm", source = "eightfold", board = "careers.qualcomm.com/qualcomm.com", group = "Compute & chips" }
+amd = { name = "AMD", source = "jibe", board = "careers.amd.com", group = "Compute & chips" }
+synopsys = { name = "Synopsys", source = "talentbrew", board = "careers.synopsys.com", group = "Compute & chips" }
+siemenseda = { name = "Siemens Digital Industries Software", source = "jobsyn", board = "jobs.sw.siemens.com", group = "Compute & chips" }
+positron = { name = "Positron AI", source = "rippling", board = "positron", group = "Compute & chips" }
+contextual = { name = "Contextual AI", source = "rippling", board = "contextual-careers", group = "Applied AI" }

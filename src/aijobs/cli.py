@@ -45,7 +45,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     companies = _load_companies(args.companies)
     conn = db.connect(DB_PATH)
     now = _now()
-    headers = {"User-Agent": "aijobs/0.1 (personal job tracker)"}
+    headers = {"User-Agent": "aijobs/0.1 (job tracker)"}
     with httpx.Client(timeout=60, headers=headers, follow_redirects=True) as client:
         with ThreadPoolExecutor(max_workers=8) as pool:
             results = list(pool.map(lambda cfg: _fetch_one(client, cfg), companies.values()))
@@ -217,6 +217,19 @@ def _collect_batches(conn, client, llm) -> int:
     return 1 if unfinished else 0
 
 
+def _anthropic_client():
+    import anthropic
+
+    try:
+        client = anthropic.Anthropic(max_retries=6)
+        client.models.list(limit=1)  # free; fails here rather than once per posting
+    except (anthropic.AuthenticationError, anthropic.AnthropicError, TypeError) as exc:
+        if isinstance(exc, anthropic.APIError) and not isinstance(exc, anthropic.AuthenticationError):
+            raise
+        sys.exit("No working Anthropic API key. Set ANTHROPIC_API_KEY (create one at https://platform.claude.com).")
+    return client
+
+
 def cmd_classify(args: argparse.Namespace) -> int:
     import anthropic
 
@@ -224,7 +237,7 @@ def cmd_classify(args: argparse.Namespace) -> int:
 
     companies = tomllib.loads(COMPANIES.read_text())
     conn = db.connect(DB_PATH)
-    client = anthropic.Anthropic(max_retries=6)
+    client = _anthropic_client()
     if args.collect:
         return _collect_batches(conn, client, llm)
     done = {
@@ -304,7 +317,7 @@ def cmd_pay(args: argparse.Namespace) -> int:
         if llm.has_several_pay_ranges(r["description"])
     ]
     print(f"{len(rows):,} postings with several pay ranges to check")
-    client = anthropic.Anthropic(max_retries=6)
+    client = _anthropic_client()
 
     def work(r):
         try:

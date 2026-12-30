@@ -6,3 +6,7 @@ __pycache__/
 profile.md
 # Personal: application materials, drafts and tracker.
 /applications/
+# Personal: local notes for Claude Code.
+CLAUDE.local.md
+.ruff_cache/
+.DS_Store
